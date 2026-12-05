@@ -1,6 +1,8 @@
 # DESIGN.md
 
-Arah visual untuk Template GW. File ini adalah sumber identitas. `.agents/antislop.md` dipakai sebagai filter, bukan pengganti arah di sini.
+Arah visual untuk Starter Kit Node. File ini adalah sumber identitas. `.agents/antislop.md` dipakai sebagai filter, bukan pengganti arah di sini.
+
+Arah ini adalah default starter. Setelah brief desain proyek jelas, sesuaikan nama produk, palet, dan tipografi di file ini sebelum membangun layar baru.
 
 Dial: **ENERGY 2 / RHYTHM 2 / MOTION 1**.
 

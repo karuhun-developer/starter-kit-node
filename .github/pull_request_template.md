@@ -13,9 +13,11 @@ Jelaskan perubahan dan alasan singkatnya.
 ## Checklist
 
 - [ ] `npm run check` lolos
+- [ ] `npm run docs:check` lolos
 - [ ] `npm run build` lolos jika menyentuh web
 - [ ] `CHANGELOG.md` diperbarui
 - [ ] Dokumentasi fitur diperbarui di `docs/features/`
+- [ ] Dokumen proyek tidak menyisakan `TODO:`
 - [ ] Endpoint baru masuk `apps/api/src/openapi.ts` dan `docs/api.md`
 - [ ] Migrasi baru punya `up` dan `down`
 - [ ] Tidak ada `window.confirm`, `alert`, atau form inline untuk tambah dan ubah

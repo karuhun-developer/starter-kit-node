@@ -1,8 +1,10 @@
-# Template GW
+# Starter Kit Node
 
 Starter kit monorepo untuk aplikasi admin: API Express, frontend Nuxt, database lewat Knex, antrean job di database, scheduler, dan dashboard admin yang sudah terhubung ke API yang sama.
 
 Template ini bukan mockup. Login, sesi cookie, CRUD pengguna, audit log, dan job worker berjalan dengan data asli di SQLite saat development dan MySQL saat produksi.
+
+Dokumen proyek (`PRD.md`, `CHANGELOG.md`, `docs/`) sengaja berisi penanda `TODO:`. Saat memakai template untuk proyek baru, isi dokumen itu lebih dulu. Aturannya ada di `AGENTS.md`. Dokumentasi baseline starter ada di `docs/starter/`.
 
 ## Isi
 
@@ -45,6 +47,33 @@ admin12345
 
 Ganti `SEED_ADMIN_EMAIL` dan `SEED_ADMIN_PASSWORD` sebelum deploy pertama, lalu jalankan ulang `npm run db:seed` pada database baru. Set `NUXT_PUBLIC_SHOW_DEMO_CREDENTIALS=false` di produksi supaya kredensial demo tidak tampil di halaman login.
 
+## Mulai proyek baru
+
+1. Salin repo ini, lalu ganti nama:
+
+   ```bash
+   node scripts/rename.mjs "Nama Produk" nama-produk
+   npm install
+   ```
+
+2. Buka proyek dengan AI atau editor. Minta agent membaca `AGENTS.md` dan mengisi dokumen proyek. Contoh perintah:
+
+   ```text
+   Baca AGENTS.md. Isi PRD.md, docs/architecture.md, docs/database.md,
+   docs/api.md, docs/deployment.md, docs/testing.md, dan dokumen fitur
+   untuk produk berikut: <brief produk>.
+   ```
+
+3. Agent wajib bertanya jika brief kurang, bukan mengarang. Setelah dokumen terisi, jalankan:
+
+   ```bash
+   npm run docs:check
+   ```
+
+4. Baru implementasi fitur. Setiap fitur mendapat dokumen di `docs/features/` dari `docs/features/_template.md`.
+
+`AGENTS.md` memuat urutan lengkap fase awal proyek.
+
 ## Perintah
 
 | Perintah                          | Kegunaan                                     |
@@ -58,6 +87,7 @@ Ganti `SEED_ADMIN_EMAIL` dan `SEED_ADMIN_PASSWORD` sebelum deploy pertama, lalu 
 | `npm run start:web`               | Jalankan hasil build Nuxt                    |
 | `npm run start:worker`            | Jalankan worker tanpa watch                  |
 | `npm run check`                   | Format check, lint, typecheck, dan test      |
+| `npm run docs:check`              | Periksa penanda TODO pada dokumen proyek     |
 | `npm test`                        | Vitest sekali jalan                          |
 | `npm run db:make -- nama_migrasi` | Buat file migrasi baru                       |
 | `npm run db:migrate`              | Jalankan migrasi yang belum masuk batch      |
@@ -81,22 +111,31 @@ packages/
   core/       Hash password dan token
   db/         Koneksi Knex, migrator, seed, repository
   queue/      Repository antrean dan scheduler
-docs/         Arsitektur, fitur, API, deployment, testing
+docs/         Dokumen proyek yang wajib diisi
+docs/starter/ Dokumentasi baseline starter
 .agents/      Skill anti-slop dan Atomic Design untuk agent
 ```
 
 ## Dokumentasi
 
+Dokumen proyek yang wajib diisi saat memakai template:
+
 - [PRD](PRD.md)
 - [Arsitektur](docs/architecture.md)
-- [Feature: login](docs/features/login.md)
-- [Feature: dashboard](docs/features/dashboard.md)
-- [Feature: manajemen pengguna](docs/features/users.md)
-- [Feature: antrean dan scheduler](docs/features/queue.md)
 - [API](docs/api.md)
 - [Database dan migrasi](docs/database.md)
 - [Deployment](docs/deployment.md)
 - [Testing](docs/testing.md)
+- [Indeks fitur](docs/features/README.md)
+- [Template dokumen fitur](docs/features/_template.md)
+
+Referensi:
+
+- [Dokumentasi baseline starter](docs/starter/README.md)
+- [Contoh: login](docs/starter/features/login.md)
+- [Contoh: dashboard](docs/starter/features/dashboard.md)
+- [Contoh: manajemen pengguna](docs/starter/features/users.md)
+- [Contoh: antrean dan scheduler](docs/starter/features/queue.md)
 - [Design system](DESIGN.md)
 - [Aturan agent](AGENTS.md)
 - [Changelog](CHANGELOG.md)
@@ -130,4 +169,4 @@ Jalankan:
 node scripts/rename.mjs "Nama Produk" nama-produk
 ```
 
-Script mengganti nama package, judul aplikasi, dan cookie prefix. Setelah itu jalankan `npm install` ulang dan periksa `README.md`, `PRD.md`, serta `DESIGN.md`.
+Script mengganti nama package, judul aplikasi, nama tampilan `Starter Kit Node`, dan cookie prefix. Setelah itu jalankan `npm install` ulang, lalu isi dokumen proyek sesuai `AGENTS.md`.

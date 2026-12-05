@@ -5,12 +5,46 @@ Aturan kerja untuk agent dan kontributor di repository ini. Baca file ini sebelu
 ## Urutan baca
 
 1. `AGENTS.md` (file ini)
-2. `DESIGN.md` untuk arah visual
-3. `.agents/antislop.md` dan skill anti-slop yang relevan
-4. `.agents/skills/atomic-design/SKILL.md` sebelum menyentuh komponen web
-5. `docs/architecture.md` dan dokumen fitur yang terkait
+2. `PRD.md` untuk ruang lingkup proyek
+3. `DESIGN.md` untuk arah visual
+4. `docs/architecture.md` dan dokumen fitur yang terkait
+5. `.agents/antislop.md` dan skill anti-slop yang relevan
+6. `.agents/skills/atomic-design/SKILL.md` sebelum menyentuh komponen web
+7. `docs/starter/` sebagai referensi baseline
 
 Untuk pekerjaan UI, arah desain wajib diambil dari `DESIGN.md`. Anti-slop adalah filter, bukan sumber arah.
+
+## Fase awal proyek (wajib)
+
+Repository ini adalah template, bukan produk jadi. Dokumen proyek sengaja berisi penanda `TODO:`.
+
+Sebelum menulis fitur pada proyek baru:
+
+1. Baca brief pengguna, `PRD.md`, `DESIGN.md`, dan `docs/starter/README.md`.
+2. Isi `PRD.md` lebih dulu. Jika brief kurang, tanya maksimal lima pertanyaan spesifik. Jangan mengarang pengguna, angka, nama, atau klaim.
+3. Isi `docs/architecture.md`, `docs/database.md`, `docs/api.md`, `docs/deployment.md`, dan `docs/testing.md` sesuai ruang lingkup.
+4. Buat `docs/features/<fitur>.md` dari `docs/features/_template.md` untuk setiap fitur sebelum implementasi.
+5. Catat pekerjaan di `CHANGELOG.md` bagian `Unreleased`.
+6. Jalankan `npm run docs:check`. Dokumen proyek tidak boleh menyisakan `TODO:` sebelum fitur dinyatakan selesai.
+7. Baru implementasi kode. Jika ruang lingkup berubah, perbarui dokumen pada commit yang sama.
+
+Jika dokumen sudah pernah diisi dan hanya ada perubahan kecil, lewati langkah yang tidak berubah. Jangan mengosongkan kembali dokumen yang sudah benar.
+
+## Dokumen proyek dan referensi
+
+| Path                   | Jenis     | Perlakuan                                                     |
+| ---------------------- | --------- | ------------------------------------------------------------- |
+| `PRD.md`               | Proyek    | Isi dan perbarui saat ruang lingkup berubah                   |
+| `CHANGELOG.md`         | Proyek    | Tambah entri untuk setiap perubahan                           |
+| `docs/architecture.md` | Proyek    | Isi dan perbarui saat arsitektur berubah                      |
+| `docs/database.md`     | Proyek    | Isi dan perbarui saat skema berubah                           |
+| `docs/api.md`          | Proyek    | Isi dan perbarui saat kontrak API berubah                     |
+| `docs/deployment.md`   | Proyek    | Isi dan perbarui saat environment berubah                     |
+| `docs/testing.md`      | Proyek    | Isi dan perbarui saat strategi test berubah                   |
+| `docs/features/`       | Proyek    | Satu dokumen per fitur, dibuat dari `_template.md`            |
+| `docs/starter/`        | Referensi | Baca untuk memahami baseline, jangan dijadikan dokumen proyek |
+
+Jangan memakai `docs/starter/` sebagai jawaban atas kebutuhan dokumentasi proyek. Salin polanya, lalu sesuaikan isinya.
 
 ## Anti-slop wajib
 
@@ -99,8 +133,11 @@ Sebelum menyatakan pekerjaan selesai:
 
 ```bash
 npm run check
+npm run docs:check
 npm run build
 ```
+
+`npm run docs:check` gagal jika dokumen proyek masih berisi `TODO:`. Jangan mematikan pemeriksaan ini untuk melewati dokumentasi.
 
 Untuk perubahan API atau database, jalankan juga:
 
@@ -114,11 +151,15 @@ Jangan mengklaim hasil yang belum dijalankan. Jika tidak bisa menjalankan aplika
 
 ## Dokumentasi
 
-- Fitur baru wajib punya dokumen di `docs/features/`.
+- Fitur baru wajib punya dokumen di `docs/features/` yang dibuat dari `docs/features/_template.md`.
 - Perubahan arsitektur wajib memperbarui `docs/architecture.md`.
+- Perubahan skema atau data wajib memperbarui `docs/database.md`.
 - Endpoint baru wajib memperbarui `docs/api.md` dan `apps/api/src/openapi.ts`.
 - Perubahan desain wajib memperbarui `DESIGN.md`.
 - Perubahan environment wajib memperbarui `.env.example` dan `docs/deployment.md`.
+- Perubahan strategi atau cakupan test wajib memperbarui `docs/testing.md`.
+- Dokumen proyek tidak boleh menyisakan `TODO:` saat fitur dinyatakan selesai.
+- `docs/starter/` hanya referensi baseline. Jangan menambahkan dokumentasi fitur proyek ke folder itu.
 
 ## Keamanan
 
