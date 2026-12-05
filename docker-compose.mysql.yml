@@ -1,0 +1,63 @@
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-root}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-template_gw}
+      MYSQL_USER: ${MYSQL_USER:-template_gw}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-template_gw}
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    restart: unless-stopped
+
+  migrate:
+    environment:
+      DATABASE_CLIENT: mysql
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USER: ${MYSQL_USER:-template_gw}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-template_gw}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-template_gw}
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+  api:
+    environment:
+      DATABASE_CLIENT: mysql
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USER: ${MYSQL_USER:-template_gw}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-template_gw}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-template_gw}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    environment:
+      DATABASE_CLIENT: mysql
+      MYSQL_HOST: mysql
+      MYSQL_PORT: "3306"
+      MYSQL_USER: ${MYSQL_USER:-template_gw}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-template_gw}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-template_gw}
+    depends_on:
+      mysql:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+volumes:
+  mysql-data:
