@@ -1,0 +1,21 @@
+{
+  "name": "@app/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=../../.env src/index.ts",
+    "start": "node --env-file-if-exists=../../.env src/index.ts"
+  },
+  "dependencies": {
+    "@app/core": "*",
+    "@app/db": "*",
+    "@app/queue": "*",
+    "@app/shared": "*",
+    "croner": "^11.0.1",
+    "pino": "^10.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4"
+  }
+}
