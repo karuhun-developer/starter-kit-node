@@ -1,0 +1,48 @@
+name: Deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Git ref to deploy
+        required: true
+        default: main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy over SSH
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: production
+
+    steps:
+      - name: Deploy
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          APP_DIR: ${{ secrets.APP_DIR }}
+          DEPLOY_REF: ${{ inputs.ref }}
+        with:
+          host: ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT || 22 }}
+          envs: APP_DIR,DEPLOY_REF
+          script: |
+            set -euo pipefail
+            cd "$APP_DIR"
+            git fetch --all --tags
+            git checkout "$DEPLOY_REF"
+            git pull --ff-only
+            npm ci --no-audit --no-fund
+            npm run build
+            npm run db:migrate
+            pm2 startOrReload ecosystem.config.js
+            pm2 save
+            curl --fail --silent http://127.0.0.1:3001/api/ready > /dev/null
