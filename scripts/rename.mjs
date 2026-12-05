@@ -56,8 +56,10 @@ const textExtensions = new Set([
 
 function replacements(content) {
   return content
+    .replaceAll("Starter Kit Node", displayName)
     .replaceAll("Template GW", displayName)
     .replaceAll("template-gw", slug)
+    .replaceAll("starter-kit-node", slug)
     .replaceAll("tg_session", `${prefix}_session`);
 }
 
