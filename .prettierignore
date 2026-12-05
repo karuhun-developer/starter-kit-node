@@ -1,0 +1,12 @@
+node_modules
+dist
+.nuxt
+.output
+.data
+data
+coverage
+package-lock.json
+apps/web/.nuxt
+apps/web/.output
+.agents/skills/antislop-human/references
+.agents/skills/antislop-ui/references

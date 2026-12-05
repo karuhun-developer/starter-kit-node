@@ -1,0 +1,14 @@
+node_modules
+data
+.env
+.env.*
+!.env.example
+.nuxt
+.output
+dist
+coverage
+.git
+.agents
+*.sqlite
+*.sqlite-*
+*.log
