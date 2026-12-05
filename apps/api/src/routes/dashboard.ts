@@ -1,0 +1,36 @@
+import { Router } from "express";
+import type { Knex } from "knex";
+import { listAudit, listUsers, toPublicUser, userCounts, countAdmins } from "@app/db";
+import { queueStats } from "@app/queue";
+import { requireAuth } from "../http/middleware/auth.ts";
+
+export function dashboardRoutes(db: Knex): Router {
+  const router = Router();
+
+  router.get("/", requireAuth(db), async (_request, response) => {
+    const [counts, admins, recent, activity, queue] = await Promise.all([
+      userCounts(db),
+      countAdmins(db),
+      listUsers(db, { q: "", status: "all", page: 1, limit: 5 }),
+      listAudit(db, 8),
+      queueStats(db),
+    ]);
+
+    response.json({
+      data: {
+        stats: {
+          totalUsers: counts.all,
+          activeUsers: counts.active,
+          invitedUsers: counts.invited,
+          suspendedUsers: counts.suspended,
+          admins,
+        },
+        recentUsers: recent.rows.map(toPublicUser),
+        activity,
+        queue,
+      },
+    });
+  });
+
+  return router;
+}
