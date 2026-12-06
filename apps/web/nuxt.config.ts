@@ -1,4 +1,11 @@
+import { existsSync } from "node:fs";
+import { resolve } from "node:path";
 import tailwindcss from "@tailwindcss/vite";
+
+const rootEnv = resolve(process.cwd(), "../../.env");
+if (existsSync(rootEnv)) {
+  process.loadEnvFile(rootEnv);
+}
 
 const apiUrl = process.env.API_URL ?? "http://localhost:3001";
 
@@ -17,10 +24,10 @@ export default defineNuxtConfig({
       meta: [
         { charset: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { name: "theme-color", content: "#f6f7fb" },
+        { name: "theme-color", content: "#070807" },
         {
           name: "description",
-          content: "Admin dashboard untuk mengelola pengguna, antrean, dan aktivitas.",
+          content: "Console admin untuk mengelola pengguna, antrean, dan aktivitas.",
         },
       ],
       link: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
@@ -35,7 +42,7 @@ export default defineNuxtConfig({
 
   nitro: {
     devProxy: {
-      "/api": { target: apiUrl, changeOrigin: true },
+      "/api": { target: `${apiUrl}/api`, changeOrigin: true },
     },
   },
 

@@ -25,44 +25,44 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-xl border border-border bg-card shadow-soft">
+  <div class="overflow-hidden rounded-2xl border border-border bg-card">
     <div class="scrollbar-slim overflow-x-auto">
-      <table class="w-full min-w-[920px] border-collapse text-left">
+      <table class="w-full min-w-[960px] border-collapse text-left">
         <thead>
-          <tr class="border-b border-border bg-muted/60">
+          <tr class="border-b border-border bg-rail/80">
             <th
               scope="col"
-              class="px-5 py-3 text-[11px] font-bold uppercase tracking-wide text-muted-foreground"
+              class="px-5 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
             >
               Pengguna
             </th>
             <th
               scope="col"
-              class="px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted-foreground"
+              class="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
             >
-              Role
+              Peran
             </th>
             <th
               scope="col"
-              class="px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted-foreground"
+              class="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
             >
               Status
             </th>
             <th
               scope="col"
-              class="px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted-foreground"
+              class="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
             >
               Login terakhir
             </th>
             <th
               scope="col"
-              class="px-4 py-3 text-[11px] font-bold uppercase tracking-wide text-muted-foreground"
+              class="px-4 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
             >
               Bergabung
             </th>
             <th
               scope="col"
-              class="px-5 py-3 text-right text-[11px] font-bold uppercase tracking-wide text-muted-foreground"
+              class="px-5 py-3 text-right text-[10px] font-bold uppercase tracking-[0.12em] text-muted-foreground"
             >
               Aksi
             </th>
@@ -98,7 +98,7 @@ const emit = defineEmits<{
                 <p class="text-sm font-semibold text-destructive">{{ props.error }}</p>
                 <button
                   type="button"
-                  class="focus-ring rounded-lg border border-border bg-card px-3 py-2 text-xs font-semibold text-foreground hover:bg-muted"
+                  class="focus-ring rounded-lg border border-border-strong bg-card px-3 py-2 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-elevated"
                   @click="emit('retry')"
                 >
                   Coba lagi
@@ -124,7 +124,7 @@ const emit = defineEmits<{
             <tr
               v-for="user in props.users"
               :key="user.id"
-              class="group border-b border-border/70 transition-colors last:border-0 hover:bg-muted/40"
+              class="group border-b border-border/70 transition-colors last:border-0 hover:bg-white/[0.025]"
             >
               <td class="px-5 py-3.5">
                 <UserIdentity
@@ -151,7 +151,7 @@ const emit = defineEmits<{
                   </svg>
                   Admin
                 </AppBadge>
-                <span v-else class="text-xs font-semibold text-muted-foreground">Member</span>
+                <span v-else class="text-xs font-semibold text-muted-foreground">Anggota</span>
               </td>
               <td class="px-4 py-3.5">
                 <StatusBadge :status="user.status" />
@@ -169,7 +169,7 @@ const emit = defineEmits<{
                 <div class="flex items-center justify-end gap-1">
                   <button
                     type="button"
-                    class="focus-ring flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-card hover:text-foreground hover:shadow-sm"
+                    class="focus-ring flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-primary/10 hover:text-primary"
                     :aria-label="`Ubah ${user.name}`"
                     title="Ubah"
                     @click="emit('edit', user)"
@@ -192,7 +192,7 @@ const emit = defineEmits<{
                   </button>
                   <button
                     type="button"
-                    class="focus-ring flex size-8 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-rose-50 hover:text-destructive"
+                    class="focus-ring flex size-11 items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-destructive/10 hover:text-destructive"
                     :aria-label="`Hapus ${user.name}`"
                     title="Hapus"
                     @click="emit('delete', user)"

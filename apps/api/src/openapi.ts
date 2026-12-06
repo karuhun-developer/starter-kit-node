@@ -260,6 +260,21 @@ export const openApiDocument = {
                   },
                   recentUsers: { type: "array", items: userSchema },
                   activity: { type: "array", items: auditSchema },
+                  activitySeries: {
+                    type: "array",
+                    items: {
+                      type: "object",
+                      properties: {
+                        key: { type: "string", description: "Tanggal WIB, format YYYY-MM-DD." },
+                        label: { type: "string" },
+                        total: { type: "integer" },
+                        login: { type: "integer" },
+                        created: { type: "integer" },
+                        updated: { type: "integer" },
+                        deleted: { type: "integer" },
+                      },
+                    },
+                  },
                   queue: queueStatsSchema,
                 },
               }),

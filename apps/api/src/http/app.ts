@@ -26,6 +26,37 @@ export type AppOptions = {
   rateLimitEnabled?: boolean;
 };
 
+const docsCustomCss = `
+:root,
+.dark-mode,
+.light-mode {
+  --scalar-color-accent: #38e0a5 !important;
+  --scalar-background-1: #070807 !important;
+  --scalar-background-2: #0c0f0d !important;
+  --scalar-background-3: #111412 !important;
+  --scalar-background-accent: #38e0a51f !important;
+  --scalar-color-1: #e8f0ec !important;
+  --scalar-color-2: #9aa6a0 !important;
+  --scalar-color-3: #6b7772 !important;
+  --scalar-color-blue: #38e0a5 !important;
+  --scalar-border-color: #252c28 !important;
+  --scalar-sidebar-background-1: #0c0f0d !important;
+  --scalar-sidebar-color-1: #e8f0ec !important;
+  --scalar-sidebar-color-2: #9aa6a0 !important;
+  --scalar-sidebar-color-active: #38e0a5 !important;
+  --scalar-sidebar-border-color: #252c28 !important;
+  --scalar-sidebar-item-hover-background: #141a16 !important;
+  --scalar-sidebar-item-active-background: #38e0a514 !important;
+  --scalar-sidebar-search-background: #111412 !important;
+  --scalar-sidebar-search-border-color: #252c28 !important;
+  --scalar-sidebar-search-color: #9aa6a0 !important;
+  --scalar-button-1: #38e0a5 !important;
+  --scalar-button-1-color: #04120c !important;
+  --scalar-button-1-hover: #5eeab8 !important;
+  --scalar-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+`;
+
 export function createApp(options: AppOptions): express.Express {
   const { db, env } = options;
   const logger = options.logger ?? pino({ level: env.LOG_LEVEL });
@@ -102,7 +133,15 @@ export function createApp(options: AppOptions): express.Express {
     "/docs",
     Scalar({
       url: "/openapi.json",
-      theme: "purple",
+      theme: "deepSpace",
+      darkMode: true,
+      forceDarkModeState: "dark",
+      hideDarkModeToggle: true,
+      showDeveloperTools: "never",
+      hideClientButton: true,
+      mcp: { disabled: true },
+      telemetry: false,
+      customCss: docsCustomCss,
       pageTitle: `${env.APP_NAME} API Reference`,
     }),
   );

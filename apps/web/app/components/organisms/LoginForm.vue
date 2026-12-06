@@ -31,23 +31,26 @@ function submit(): void {
 
   emit("submit", { email: form.email.trim().toLowerCase(), password: form.password });
 }
+
+function fillDemo(): void {
+  form.email = "admin@example.com";
+  form.password = "admin12345";
+  for (const key of Object.keys(errors)) delete errors[key];
+}
 </script>
 
 <template>
   <div class="w-full">
     <div class="mb-6">
-      <p class="text-[11px] font-bold uppercase tracking-[0.16em] text-primary">Admin console</p>
-      <h1 class="mt-2 text-2xl font-extrabold tracking-tight text-foreground">
-        Masuk ke workspace
-      </h1>
-      <p class="mt-1.5 text-sm text-muted-foreground">
-        Gunakan email dan password akun Anda untuk melanjutkan.
+      <h1 class="text-2xl font-extrabold tracking-tight text-foreground">Masuk ke konsol</h1>
+      <p class="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+        Gunakan email dan password akun workspace Anda untuk melanjutkan.
       </p>
     </div>
 
     <div
       v-if="props.error"
-      class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+      class="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
       role="alert"
     >
       {{ props.error }}
@@ -61,8 +64,8 @@ function submit(): void {
           type="email"
           autocomplete="username"
           placeholder="nama@perusahaan.com"
-          class="focus-ring h-11 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground shadow-[inset_0_1px_1px_rgb(15_23_42/0.03)] placeholder:text-muted-foreground/70"
-          :class="errors.email && 'border-destructive'"
+          class="focus-ring h-11 w-full rounded-lg border bg-shell px-3 text-sm text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] placeholder:text-muted-foreground/80"
+          :class="errors.email ? 'border-destructive' : 'border-input'"
         />
       </FormField>
 
@@ -75,19 +78,36 @@ function submit(): void {
         :error="errors.password"
       />
 
-      <AppButton type="submit" size="lg" block :loading="props.loading"> Masuk </AppButton>
+      <AppButton type="submit" size="lg" block :loading="props.loading"
+        >Masuk ke dashboard</AppButton
+      >
     </form>
 
-    <div
-      v-if="props.demo"
-      class="mt-6 rounded-lg border border-border bg-muted/50 px-3 py-3 text-xs text-muted-foreground"
-    >
-      <p class="font-semibold text-foreground">Akun demo dari seeder</p>
-      <p class="mt-1 font-mono">admin@example.com</p>
-      <p class="font-mono">admin12345</p>
-      <p class="mt-1.5 leading-relaxed">
-        Ganti kredensial ini sebelum deploy. Atur lewat
-        <span class="font-mono">SEED_ADMIN_*</span> di <span class="font-mono">.env</span>.
+    <div v-if="props.demo" class="mt-6 rounded-xl border border-border bg-rail px-4 py-3.5">
+      <div class="flex items-center justify-between gap-3">
+        <p class="text-xs font-semibold text-foreground">Akun demo dari seeder</p>
+        <button
+          type="button"
+          class="focus-ring rounded-md px-2 py-1 text-[11px] font-semibold text-primary hover:bg-accent"
+          @click="fillDemo"
+        >
+          Isi otomatis
+        </button>
+      </div>
+      <dl class="mt-3 space-y-1.5 text-[11px]">
+        <div class="flex items-center justify-between gap-3">
+          <dt class="text-muted-foreground">Email</dt>
+          <dd class="font-mono text-foreground">admin@example.com</dd>
+        </div>
+        <div class="flex items-center justify-between gap-3">
+          <dt class="text-muted-foreground">Password</dt>
+          <dd class="font-mono text-foreground">admin12345</dd>
+        </div>
+      </dl>
+      <p class="mt-3 text-[11px] leading-relaxed text-muted-foreground">
+        Ganti kredensial ini sebelum deploy lewat
+        <span class="font-mono text-foreground/80">SEED_ADMIN_*</span> di
+        <span class="font-mono text-foreground/80">.env</span>.
       </p>
     </div>
   </div>

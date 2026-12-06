@@ -5,12 +5,20 @@ import AppTopbar from "~/components/organisms/AppTopbar.vue";
 import ToastViewport from "~/components/organisms/ToastViewport.vue";
 
 const mobileOpen = ref(false);
+const sidebarExpanded = useCookie<boolean>("tg_sidebar_expanded", {
+  default: () => false,
+  sameSite: "lax",
+});
 const route = useRoute();
 
 const title = computed(() => {
   const metaTitle = route.meta.title;
   return typeof metaTitle === "string" ? metaTitle : "Dashboard";
 });
+
+function toggleSidebar(): void {
+  sidebarExpanded.value = !sidebarExpanded.value;
+}
 
 watch(
   () => route.fullPath,
@@ -22,10 +30,18 @@ watch(
 
 <template>
   <div class="min-h-screen">
-    <AppSidebar :open="mobileOpen" @close="mobileOpen = false" />
-    <div class="lg:pl-[272px]">
-      <AppTopbar :title="title" @menu="mobileOpen = true" />
-      <main class="mx-auto w-full max-w-[1240px] px-4 pb-16 pt-6 sm:px-6 lg:px-10">
+    <AppSidebar :open="mobileOpen" :expanded="sidebarExpanded" @close="mobileOpen = false" />
+    <div
+      class="transition-[padding] duration-200"
+      :class="sidebarExpanded ? 'lg:pl-[264px]' : 'lg:pl-[76px]'"
+    >
+      <AppTopbar
+        :title="title"
+        :sidebar-expanded="sidebarExpanded"
+        @menu="mobileOpen = true"
+        @toggle-sidebar="toggleSidebar"
+      />
+      <main class="mx-auto w-full max-w-[1440px] px-4 pb-16 pt-6 sm:px-6 lg:px-8">
         <slot />
       </main>
     </div>

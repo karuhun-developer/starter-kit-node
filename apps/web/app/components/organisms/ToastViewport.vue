@@ -4,9 +4,9 @@ import { useToast } from "~/composables/useToast";
 const toast = useToast();
 
 function accentClass(variant: string): string {
-  if (variant === "success") return "bg-emerald-50 text-emerald-600";
-  if (variant === "destructive") return "bg-rose-50 text-rose-600";
-  return "bg-accent text-primary";
+  if (variant === "success") return "bg-primary/10 text-primary";
+  if (variant === "destructive") return "bg-destructive/10 text-destructive";
+  return "bg-info/10 text-info";
 }
 </script>
 
@@ -21,7 +21,7 @@ function accentClass(variant: string): string {
         <div
           v-for="item in toast.toasts.value"
           :key="item.id"
-          class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-border bg-card p-4 shadow-pop"
+          class="pointer-events-auto flex w-full max-w-sm items-start gap-3 rounded-xl border border-border-strong bg-elevated p-4 shadow-pop"
           role="status"
         >
           <span
@@ -71,7 +71,7 @@ function accentClass(variant: string): string {
           </div>
           <button
             type="button"
-            class="focus-ring -mr-1 flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground"
+            class="focus-ring -mr-1 flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-card hover:text-foreground"
             aria-label="Tutup notifikasi"
             @click="toast.dismiss(item.id)"
           >

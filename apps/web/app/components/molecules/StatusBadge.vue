@@ -9,7 +9,7 @@ const props = defineProps<{ status: Status }>();
 const config = computed(() => {
   if (props.status === "active") return { label: "Aktif", variant: "success" as const };
   if (props.status === "invited") return { label: "Diundang", variant: "warning" as const };
-  return { label: "Ditangguhkan", variant: "muted" as const };
+  return { label: "Ditangguhkan", variant: "destructive" as const };
 });
 </script>
 

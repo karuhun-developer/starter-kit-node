@@ -8,7 +8,7 @@ const props = defineProps<{
 <template>
   <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
     <div
-      class="flex size-12 items-center justify-center rounded-full bg-muted text-muted-foreground"
+      class="flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground ring-1 ring-inset ring-white/5"
     >
       <slot name="icon">
         <svg

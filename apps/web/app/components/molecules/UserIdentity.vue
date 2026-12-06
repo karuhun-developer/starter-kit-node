@@ -8,7 +8,7 @@ const props = withDefaults(
     color?: string;
     size?: "sm" | "md" | "lg";
   }>(),
-  { color: "#4f46e5", size: "md" },
+  { color: "#2f7d6d", size: "md" },
 );
 </script>
 

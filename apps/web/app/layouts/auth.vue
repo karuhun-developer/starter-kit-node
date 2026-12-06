@@ -1,108 +1,111 @@
 <script setup lang="ts">
+import AppLogo from "~/components/atoms/AppLogo.vue";
 import ToastViewport from "~/components/organisms/ToastViewport.vue";
 
 const config = useRuntimeConfig();
 
-const highlights = [
-  "Kelola pengguna dan status akses",
-  "Jejak audit untuk setiap perubahan",
-  "Antrean dan penjadwalan latar belakang",
+const capabilities = [
+  {
+    title: "Akses per peran",
+    description: "Admin mengatur peran, status, dan sesi anggota.",
+    tone: "bg-info/10 text-info",
+    path: "M12 3.5 19 6v5.2c0 4.3-2.9 7.7-7 9.3-4.1-1.6-7-5-7-9.3V6l7-2.5Z",
+  },
+  {
+    title: "Jejak audit",
+    description: "Setiap perubahan pengguna tercatat dengan waktu.",
+    tone: "bg-primary/10 text-primary",
+    path: "M5 4h14v16H5zM9 8h6M9 12h6M9 16h4",
+  },
+  {
+    title: "Antrean latar belakang",
+    description: "Job dan jadwal berjalan di worker terpisah.",
+    tone: "bg-warning/10 text-warning",
+    path: "M4 7.5 12 3l8 4.5-8 4.5-8-4.5ZM4 12l8 4.5 8-4.5M4 16.5 12 21l8-4.5",
+  },
 ];
 </script>
 
 <template>
-  <div class="grid min-h-screen lg:grid-cols-[1.05fr_1fr]">
+  <div class="relative min-h-screen bg-background lg:grid lg:grid-cols-[1.08fr_1fr]">
     <section
-      class="relative hidden overflow-hidden bg-slate-950 px-12 py-14 text-white lg:flex lg:flex-col lg:justify-between"
+      class="relative hidden overflow-hidden border-r border-border bg-rail px-10 py-10 lg:flex lg:flex-col lg:justify-between xl:px-16 xl:py-12"
     >
       <div
-        class="pointer-events-none absolute inset-0 opacity-90"
+        class="pointer-events-none absolute inset-0"
         style="
           background:
-            radial-gradient(34rem 30rem at 15% 8%, rgba(99, 102, 241, 0.55), transparent 60%),
-            radial-gradient(30rem 26rem at 85% 90%, rgba(14, 165, 233, 0.28), transparent 60%),
-            linear-gradient(160deg, #0b1120 10%, #111c3a 55%, #0b1120 100%);
-        "
-        aria-hidden="true"
-      />
-      <div
-        class="pointer-events-none absolute inset-0 opacity-[0.16]"
-        style="
-          background-image:
-            linear-gradient(to right, rgba(255, 255, 255, 0.22) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(255, 255, 255, 0.22) 1px, transparent 1px);
-          background-size: 48px 48px;
-          mask-image: radial-gradient(ellipse at 30% 20%, black, transparent 72%);
+            radial-gradient(38rem 30rem at 8% -4%, rgba(56, 224, 165, 0.11), transparent 62%),
+            radial-gradient(30rem 24rem at 92% 108%, rgba(107, 168, 255, 0.05), transparent 60%);
         "
         aria-hidden="true"
       />
 
       <div class="relative flex items-center gap-3">
-        <span
-          class="flex size-10 items-center justify-center rounded-xl bg-white/10 text-sm font-extrabold ring-1 ring-white/20"
-        >
-          M
-        </span>
+        <AppLogo size="md" :label="config.public.appName" />
         <div>
-          <p class="text-sm font-bold">{{ config.public.appName }}</p>
-          <p class="text-[11px] text-white/60">Admin starter kit</p>
+          <p class="text-sm font-bold text-foreground">{{ config.public.appName }}</p>
+          <p class="text-[11px] font-medium text-muted-foreground">Konsol operasi</p>
         </div>
       </div>
 
-      <div class="relative max-w-md">
-        <p class="text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-300">
-          Workspace admin
+      <div class="relative max-w-xl py-10">
+        <p class="text-xs font-semibold tracking-[0.04em] text-primary">Konsol admin</p>
+        <h1 class="mt-4 text-[2.6rem] font-extrabold leading-[1.08] tracking-tight text-foreground">
+          Kendali akses tim, tanpa kehilangan konteks.
+        </h1>
+        <p class="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
+          Satu konsol untuk pengguna, audit, dan antrean job. Semua data berasal dari API yang sama
+          dengan sesi login Anda.
         </p>
-        <h2 class="mt-4 text-4xl font-extrabold leading-[1.1] tracking-tight">
-          Satu tempat untuk mengelola akses tim.
-        </h2>
-        <p class="mt-4 text-sm leading-relaxed text-white/65">
-          Dashboard ini sudah terhubung ke API yang sama: sesi login, manajemen pengguna, audit log,
-          dan antrean job. Tidak ada data contoh yang disembunyikan.
-        </p>
-        <ul class="mt-7 space-y-3">
+
+        <ul class="mt-9 space-y-3">
           <li
-            v-for="item in highlights"
-            :key="item"
-            class="flex items-center gap-3 text-sm text-white/80"
+            v-for="item in capabilities"
+            :key="item.title"
+            class="flex items-start gap-3 rounded-xl border border-border bg-card/80 px-4 py-3.5"
           >
             <span
-              class="flex size-6 shrink-0 items-center justify-center rounded-full bg-white/10 ring-1 ring-white/15"
+              class="flex size-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ring-white/5"
+              :class="item.tone"
+              aria-hidden="true"
             >
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"
-                stroke-width="2.2"
-                class="size-3.5"
-                aria-hidden="true"
+                stroke-width="1.7"
+                class="size-[18px]"
               >
-                <path d="m5 12.5 4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                <path :d="item.path" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
             </span>
-            {{ item }}
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-foreground">{{ item.title }}</p>
+              <p class="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                {{ item.description }}
+              </p>
+            </div>
           </li>
         </ul>
       </div>
 
-      <p class="relative text-[11px] text-white/40">
-        Node 24 · Express · Nuxt · Knex · SQLite/MySQL
+      <p class="relative text-xs text-muted-foreground">
+        Akses hanya untuk anggota workspace yang aktif.
       </p>
     </section>
 
-    <section class="flex min-h-screen flex-col bg-background">
-      <div class="flex items-center gap-2 px-6 py-5 lg:hidden">
-        <span
-          class="flex size-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-indigo-700 text-xs font-extrabold text-white"
-        >
-          M
-        </span>
-        <span class="text-sm font-bold text-foreground">{{ config.public.appName }}</span>
+    <section class="flex min-h-screen flex-col">
+      <div class="flex items-center gap-3 px-5 py-5 lg:hidden">
+        <AppLogo size="sm" :label="config.public.appName" />
+        <div>
+          <p class="text-sm font-bold text-foreground">{{ config.public.appName }}</p>
+          <p class="text-[11px] text-muted-foreground">Konsol operasi</p>
+        </div>
       </div>
+
       <div class="flex flex-1 items-center justify-center px-5 pb-16 pt-4 sm:px-10">
-        <div
-          class="w-full max-w-[400px] rounded-xl border border-border bg-card p-6 shadow-soft sm:p-8"
-        >
+        <div class="w-full max-w-[420px] rounded-2xl border border-border bg-card p-6 sm:p-8">
           <slot />
         </div>
       </div>

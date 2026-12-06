@@ -27,7 +27,7 @@ const invalid = computed(() => Boolean(props.error));
         v-model="model"
         :disabled="props.disabled"
         :aria-invalid="invalid || undefined"
-        class="focus-ring h-10 w-full appearance-none rounded-lg border border-input bg-card px-3 pr-9 text-sm text-foreground shadow-[inset_0_1px_1px_rgb(15_23_42/0.03)] transition-colors disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-70"
+        class="focus-ring h-11 w-full appearance-none rounded-lg border border-input bg-shell px-3 pr-9 text-sm text-foreground transition-colors disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60"
         :class="invalid && 'border-destructive'"
       >
         <option v-for="option in props.options" :key="option.value" :value="option.value">

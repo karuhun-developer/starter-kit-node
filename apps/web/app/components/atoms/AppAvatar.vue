@@ -9,7 +9,7 @@ const props = withDefaults(
     color?: string;
     size?: "sm" | "md" | "lg";
   }>(),
-  { color: "#4f46e5", size: "md" },
+  { color: "#2f7d6d", size: "md" },
 );
 
 const sizeClass = computed(() => {
@@ -25,7 +25,7 @@ const label = computed(() => initials(props.name));
   <span
     :class="
       cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white ring-2 ring-white',
+        'inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white ring-2 ring-card',
         sizeClass,
       )
     "

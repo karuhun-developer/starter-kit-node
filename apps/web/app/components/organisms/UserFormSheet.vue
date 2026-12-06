@@ -49,7 +49,7 @@ const description = computed(() =>
 );
 
 const roleOptions = [
-  { value: "member", label: "Member" },
+  { value: "member", label: "Anggota" },
   { value: "admin", label: "Admin" },
 ];
 
@@ -114,7 +114,7 @@ function submit(): void {
   >
     <div
       v-if="props.serverError"
-      class="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700"
+      class="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
       role="alert"
     >
       {{ props.serverError }}
@@ -128,8 +128,8 @@ function submit(): void {
           type="text"
           autocomplete="name"
           placeholder="Contoh: Rani Puspita"
-          class="focus-ring h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground shadow-[inset_0_1px_1px_rgb(15_23_42/0.03)] placeholder:text-muted-foreground/70"
-          :class="errors.name && 'border-destructive'"
+          class="focus-ring h-11 w-full rounded-lg border bg-shell px-3 text-sm text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] placeholder:text-muted-foreground/80"
+          :class="errors.name ? 'border-destructive' : 'border-input'"
         />
       </FormField>
 
@@ -146,13 +146,13 @@ function submit(): void {
           type="email"
           autocomplete="email"
           placeholder="nama@perusahaan.com"
-          class="focus-ring h-10 w-full rounded-lg border border-input bg-card px-3 text-sm text-foreground shadow-[inset_0_1px_1px_rgb(15_23_42/0.03)] placeholder:text-muted-foreground/70"
-          :class="errors.email && 'border-destructive'"
+          class="focus-ring h-11 w-full rounded-lg border bg-shell px-3 text-sm text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] placeholder:text-muted-foreground/80"
+          :class="errors.email ? 'border-destructive' : 'border-input'"
         />
       </FormField>
 
       <div class="grid gap-4 sm:grid-cols-2">
-        <SelectField id="user-role" v-model="form.role" label="Role" :options="roleOptions" />
+        <SelectField id="user-role" v-model="form.role" label="Peran" :options="roleOptions" />
         <SelectField
           id="user-status"
           v-model="form.status"

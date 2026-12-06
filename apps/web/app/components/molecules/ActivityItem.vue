@@ -17,34 +17,34 @@ const config = computed(() => {
   if (action === "user.created") {
     return {
       label: "Pengguna dibuat",
-      tone: "bg-emerald-50 text-emerald-600",
+      tone: "bg-primary/10 text-primary",
       path: "M12 5v14M5 12h14",
     };
   }
   if (action === "user.deleted") {
     return {
       label: "Pengguna dihapus",
-      tone: "bg-rose-50 text-rose-600",
+      tone: "bg-destructive/10 text-destructive",
       path: "M6 6l12 12M18 6 6 18",
     };
   }
   if (action === "user.updated") {
     return {
       label: "Data pengguna diperbarui",
-      tone: "bg-amber-50 text-amber-600",
+      tone: "bg-warning/10 text-warning",
       path: "M4 20h4l10-10-4-4L4 16v4Z",
     };
   }
   if (action === "auth.logout") {
     return {
       label: "Logout",
-      tone: "bg-slate-100 text-slate-600",
+      tone: "bg-muted text-muted-foreground",
       path: "M15 12H3m0 0 4-4m-4 4 4 4M13 4h6v16h-6",
     };
   }
   return {
     label: "Login berhasil",
-    tone: "bg-accent text-primary",
+    tone: "bg-info/10 text-info",
     path: "M15 3h4v18h-4M10 17l5-5-5-5M15 12H3",
   };
 });
@@ -61,7 +61,7 @@ const target = computed(() => {
 <template>
   <li class="flex gap-3">
     <span
-      class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full"
+      class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ring-white/5"
       :class="config.tone"
     >
       <svg

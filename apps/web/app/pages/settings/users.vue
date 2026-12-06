@@ -12,8 +12,8 @@ import { apiErrorMessage, useApi } from "~/composables/useApi";
 import { useAuth } from "~/composables/useAuth";
 import { useToast } from "~/composables/useToast";
 
-definePageMeta({ title: "Users", requiresAdmin: true });
-useHead({ title: "Users" });
+definePageMeta({ title: "Pengguna", requiresAdmin: true });
+useHead({ title: "Pengguna" });
 
 type StatusFilter = "all" | UserStatus;
 
@@ -39,10 +39,17 @@ type UsersResponse = {
 const api = useApi();
 const toast = useToast();
 const auth = useAuth();
+const route = useRoute();
 
-const search = ref("");
-const query = ref("");
-const status = ref<StatusFilter>("all");
+const initialQuery = typeof route.query.q === "string" ? route.query.q : "";
+const requestedStatus = typeof route.query.status === "string" ? route.query.status : "all";
+const initialStatus: StatusFilter = ["active", "invited", "suspended"].includes(requestedStatus)
+  ? (requestedStatus as StatusFilter)
+  : "all";
+
+const search = ref(initialQuery);
+const query = ref(initialQuery);
+const status = ref<StatusFilter>(initialStatus);
 const page = ref(1);
 const limit = ref(10);
 
@@ -192,22 +199,14 @@ async function confirmDelete(): Promise<void> {
 
 <template>
   <div class="space-y-5">
-    <div class="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <nav
-          class="flex items-center gap-1.5 text-[11px] font-semibold text-muted-foreground"
-          aria-label="Breadcrumb"
-        >
-          <span>Settings</span>
-          <span aria-hidden="true">/</span>
-          <span class="text-foreground">Users</span>
-        </nav>
-        <div class="mt-1 flex items-center gap-2">
-          <h2 class="text-2xl font-extrabold tracking-tight text-foreground">Users</h2>
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <p class="text-xs font-semibold text-muted-foreground">Pengaturan / Pengguna</p>
           <AppBadge variant="muted">{{ counts.all }} akun</AppBadge>
         </div>
-        <p class="mt-1 text-sm text-muted-foreground">
-          Kelola role, status, dan akses login anggota workspace.
+        <p class="mt-1.5 text-sm text-muted-foreground">
+          Kelola peran, status, dan akses login anggota workspace.
         </p>
       </div>
       <AppButton @click="openCreate">
@@ -225,36 +224,35 @@ async function confirmDelete(): Promise<void> {
       </AppButton>
     </div>
 
-    <div class="rounded-xl border border-border bg-card p-3 shadow-soft">
+    <div class="rounded-2xl border border-border bg-card p-3">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div class="w-full max-w-sm">
           <SearchField v-model="search" placeholder="Cari nama atau email…" />
         </div>
         <div
           class="scrollbar-slim -mx-1 flex gap-1 overflow-x-auto px-1"
-          role="tablist"
+          role="group"
           aria-label="Filter status"
         >
           <button
             v-for="filter in filters"
             :key="filter.value"
             type="button"
-            role="tab"
-            :aria-selected="status === filter.value"
-            class="focus-ring flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold transition-colors"
+            :aria-pressed="status === filter.value"
+            class="focus-ring flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition-colors"
             :class="
               status === filter.value
-                ? 'bg-accent text-accent-foreground'
-                : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                ? 'bg-accent text-accent-foreground ring-1 ring-inset ring-primary/20'
+                : 'text-muted-foreground hover:bg-elevated hover:text-foreground'
             "
             @click="selectStatus(filter.value)"
           >
             {{ filter.label }}
             <span
-              class="rounded-full px-1.5 py-0.5 text-[10px] font-bold"
+              class="nums rounded-full px-1.5 py-0.5 text-[10px] font-bold"
               :class="
                 status === filter.value
-                  ? 'bg-white/70 text-accent-foreground'
+                  ? 'bg-primary/10 text-primary'
                   : 'bg-muted text-muted-foreground'
               "
             >

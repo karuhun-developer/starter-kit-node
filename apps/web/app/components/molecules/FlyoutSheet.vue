@@ -41,14 +41,14 @@ onBeforeUnmount(() => {
     <Transition name="page-overlay">
       <div
         v-if="props.open"
-        class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-[2px]"
+        class="fixed inset-0 z-40 bg-black/70 backdrop-blur-[2px]"
         @click="emit('close')"
       />
     </Transition>
     <Transition name="sheet">
       <aside
         v-if="props.open"
-        class="fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-border bg-card shadow-pop"
+        class="fixed inset-y-0 right-0 z-50 flex w-full flex-col border-l border-border-strong bg-elevated shadow-pop"
         :class="props.size === 'lg' ? 'sm:max-w-lg' : 'sm:max-w-md'"
         role="dialog"
         aria-modal="true"
@@ -82,7 +82,7 @@ onBeforeUnmount(() => {
         <div class="scrollbar-slim flex-1 overflow-y-auto px-5 py-5">
           <slot />
         </div>
-        <footer v-if="$slots.footer" class="border-t border-border bg-muted/40 px-5 py-4">
+        <footer v-if="$slots.footer" class="border-t border-border bg-rail/80 px-5 py-4">
           <slot name="footer" />
         </footer>
       </aside>

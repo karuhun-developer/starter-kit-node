@@ -65,16 +65,16 @@ onBeforeUnmount(() => {
         aria-labelledby="confirm-title"
         :aria-describedby="props.description ? 'confirm-description' : undefined"
       >
-        <div class="absolute inset-0 bg-slate-950/40 backdrop-blur-[2px]" @click="close" />
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-[2px]" @click="close" />
         <div
-          class="relative w-full max-w-md rounded-xl border border-border bg-card p-5 shadow-pop"
+          class="relative w-full max-w-md rounded-2xl border border-border-strong bg-elevated p-5 shadow-pop"
         >
           <div class="flex items-start gap-3">
             <span
               class="flex size-10 shrink-0 items-center justify-center rounded-full"
               :class="
                 props.variant === 'destructive'
-                  ? 'bg-rose-50 text-destructive'
+                  ? 'bg-destructive/10 text-destructive'
                   : 'bg-accent text-accent-foreground'
               "
               aria-hidden="true"

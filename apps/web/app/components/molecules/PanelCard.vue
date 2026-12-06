@@ -10,7 +10,7 @@ const props = withDefaults(
 </script>
 
 <template>
-  <section class="rounded-xl border border-border bg-card shadow-soft">
+  <section class="rounded-2xl border border-border bg-card">
     <header
       v-if="props.title || $slots.actions"
       class="flex flex-wrap items-start justify-between gap-3 border-b border-border px-5 py-4"
@@ -25,7 +25,7 @@ const props = withDefaults(
         <slot name="actions" />
       </div>
     </header>
-    <div :class="props.padded ? 'px-5 py-4' : ''">
+    <div :class="props.padded ? 'px-5 py-5' : ''">
       <slot />
     </div>
     <footer v-if="$slots.footer" class="border-t border-border px-5 py-3">
