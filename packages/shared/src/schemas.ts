@@ -40,14 +40,41 @@ export const updateUserSchema = z.object({
     .transform((value) => (value === "" ? undefined : value)),
 });
 
+export const sortOrderSchema = z.enum(["asc", "desc"]);
+export const userSortSchema = z.enum([
+  "name",
+  "email",
+  "role",
+  "status",
+  "last_login_at",
+  "created_at",
+]);
+export const roleSortSchema = z.enum([
+  "name",
+  "description",
+  "is_system",
+  "user_count",
+  "created_at",
+]);
+
 export const listUsersQuerySchema = z.object({
   q: z.string().trim().max(120).optional().default(""),
   status: z
     .union([userStatusSchema, z.literal("all")])
     .optional()
     .default("all"),
+  sort: userSortSchema.default("created_at"),
+  order: sortOrderSchema.default("desc"),
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(100).default(10),
+});
+
+export const listRolesQuerySchema = z.object({
+  q: z.string().trim().max(120).optional().default(""),
+  sort: roleSortSchema.default("created_at"),
+  order: sortOrderSchema.default("desc"),
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(100).default(100),
 });
 
 export const publicUserSchema = z.object({
@@ -108,6 +135,10 @@ export const changePasswordSchema = z
     path: ["newPassword"],
   });
 
+export const deleteAccountSchema = z.object({
+  password: z.string().min(1, "Password wajib diisi untuk menghapus akun."),
+});
+
 export const paginationMetaSchema = z.object({
   page: z.number(),
   limit: z.number(),
@@ -130,9 +161,11 @@ export type LoginInput = z.infer<typeof loginSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type UpdateUserInput = z.infer<typeof updateUserSchema>;
 export type ListUsersQuery = z.infer<typeof listUsersQuerySchema>;
+export type ListRolesQuery = z.infer<typeof listRolesQuerySchema>;
 export type PublicUser = z.infer<typeof publicUserSchema>;
 export type CreateRoleInput = z.infer<typeof createRoleSchema>;
 export type UpdateRoleInput = z.infer<typeof updateRoleSchema>;
 export type PublicRole = z.infer<typeof publicRoleSchema>;
 export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
+export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;

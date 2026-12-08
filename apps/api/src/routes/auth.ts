@@ -5,6 +5,7 @@ import { hashPassword, verifyPassword } from "@app/core";
 import type { Env } from "@app/shared";
 import {
   changePasswordSchema,
+  deleteAccountSchema,
   errors,
   loginSchema,
   SESSION_COOKIE,
@@ -12,7 +13,9 @@ import {
 } from "@app/shared";
 import {
   addAudit,
+  countSuperadmins,
   deleteOtherUserSessions,
+  deleteUser,
   findUserByEmail,
   findUserById,
   toPublicUser,
@@ -138,6 +141,38 @@ export function authRoutes(db: Knex, env: Env): Router {
     });
 
     response.json({ data: { user: toPublicUser(updated) } });
+  });
+
+  router.delete("/account", requireAuth(db), async (request, response) => {
+    const input = deleteAccountSchema.parse(request.body);
+    const current = request.authUser;
+    if (!current) throw errors.unauthorized();
+
+    if (!verifyPassword(input.password, current.password_hash)) {
+      throw errors.validation([{ path: "password", message: "Password tidak cocok." }]);
+    }
+
+    if (current.role === "superadmin" && current.status === "active") {
+      const remaining = await countSuperadmins(db, current.id);
+      if (remaining === 0) {
+        throw errors.conflict(
+          "Minimal harus ada satu superadmin aktif. Jadikan pengguna lain superadmin terlebih dahulu.",
+        );
+      }
+    }
+
+    await addAudit(db, {
+      actorId: current.id,
+      action: "user.account_deleted",
+      targetType: "user",
+      targetId: current.id,
+      metadata: { email: current.email, role: current.role },
+      ip: request.ip ?? null,
+    });
+
+    await deleteUser(db, current.id);
+    response.clearCookie(SESSION_COOKIE, cookieSettings(env));
+    response.status(204).end();
   });
 
   return router;

@@ -20,12 +20,14 @@ const props = withDefaults(
     cancelLabel?: string;
     variant?: "destructive" | "default";
     loading?: boolean;
+    confirmDisabled?: boolean;
   }>(),
   {
     confirmLabel: "Hapus",
     cancelLabel: "Batal",
     variant: "destructive",
     loading: false,
+    confirmDisabled: false,
   },
 );
 
@@ -63,6 +65,7 @@ const open = computed({
           </div>
         </div>
       </DialogHeader>
+      <slot />
       <DialogFooter class="gap-2">
         <AppButton variant="outline" :disabled="props.loading" @click="emit('close')">
           {{ props.cancelLabel }}
@@ -70,6 +73,7 @@ const open = computed({
         <AppButton
           :variant="props.variant === 'destructive' ? 'destructive' : 'default'"
           :loading="props.loading"
+          :disabled="props.confirmDisabled"
           @click="emit('confirm')"
         >
           {{ props.confirmLabel }}

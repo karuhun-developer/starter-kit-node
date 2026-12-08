@@ -12,16 +12,26 @@ import {
   updateRole,
   type UpdateRoleRow,
 } from "@app/db";
-import { createRoleSchema, errors, updateRoleSchema } from "@app/shared";
+import { createRoleSchema, errors, listRolesQuerySchema, updateRoleSchema } from "@app/shared";
 import { requireAuth, requireSuperadmin } from "../http/middleware/auth.ts";
 import { pathParam } from "../http/params.ts";
 
 export function roleRoutes(db: Knex): Router {
   const router = Router();
 
-  router.get("/", requireAuth(db), async (_request, response) => {
-    const rows = await listRoles(db);
-    response.json({ data: rows.map((row) => toPublicRole(row.role, row.userCount)) });
+  router.get("/", requireAuth(db), async (request, response) => {
+    const query = listRolesQuerySchema.parse(request.query);
+    const result = await listRoles(db, query);
+
+    response.json({
+      data: result.rows.map((row) => toPublicRole(row.role, row.userCount)),
+      meta: {
+        page: query.page,
+        limit: query.limit,
+        total: result.total,
+        totalPages: Math.max(1, Math.ceil(result.total / query.limit)),
+      },
+    });
   });
 
   router.post("/", requireSuperadmin(db), async (request, response) => {

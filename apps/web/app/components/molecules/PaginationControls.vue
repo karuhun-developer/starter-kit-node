@@ -8,8 +8,9 @@ const props = withDefaults(
     totalPages: number;
     total?: number;
     limit?: number;
+    unit?: string;
   }>(),
-  { limit: 10 },
+  { limit: 10, unit: "pengguna" },
 );
 
 const emit = defineEmits<{ "update:page": [value: number] }>();
@@ -25,7 +26,7 @@ const to = computed(() =>
     <p class="text-sm text-muted-foreground">
       <template v-if="props.total !== undefined">
         Menampilkan <span class="font-medium text-foreground">{{ from }}-{{ to }}</span> dari
-        <span class="font-medium text-foreground">{{ props.total }}</span> pengguna
+        <span class="font-medium text-foreground">{{ props.total }}</span> {{ props.unit }}
       </template>
       <template v-else>Halaman {{ props.page }} dari {{ props.totalPages }}</template>
     </p>

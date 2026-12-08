@@ -106,6 +106,12 @@ const auditSchema = {
   },
 };
 
+const sortOrderParameter = {
+  name: "order",
+  in: "query",
+  schema: { type: "string", enum: ["asc", "desc"], default: "desc" },
+};
+
 const usersQueryParameters = [
   { name: "q", in: "query", schema: { type: "string" }, description: "Search name or email." },
   {
@@ -113,11 +119,48 @@ const usersQueryParameters = [
     in: "query",
     schema: { type: "string", enum: ["all", "active", "invited", "suspended"] },
   },
+  {
+    name: "sort",
+    in: "query",
+    schema: {
+      type: "string",
+      enum: ["name", "email", "role", "status", "last_login_at", "created_at"],
+      default: "created_at",
+    },
+    description: "Column to sort by.",
+  },
+  sortOrderParameter,
   { name: "page", in: "query", schema: { type: "integer", minimum: 1, default: 1 } },
   {
     name: "limit",
     in: "query",
     schema: { type: "integer", minimum: 1, maximum: 100, default: 10 },
+  },
+];
+
+const rolesQueryParameters = [
+  {
+    name: "q",
+    in: "query",
+    schema: { type: "string" },
+    description: "Search role name, description, or ID.",
+  },
+  {
+    name: "sort",
+    in: "query",
+    schema: {
+      type: "string",
+      enum: ["name", "description", "is_system", "user_count", "created_at"],
+      default: "created_at",
+    },
+    description: "Column to sort by.",
+  },
+  sortOrderParameter,
+  { name: "page", in: "query", schema: { type: "integer", minimum: 1, default: 1 } },
+  {
+    name: "limit",
+    in: "query",
+    schema: { type: "integer", minimum: 1, maximum: 100, default: 100 },
   },
 ];
 
@@ -303,6 +346,26 @@ export const openApiDocument = {
         },
       },
     },
+    "/api/auth/account": {
+      delete: {
+        tags: ["Auth"],
+        summary: "Delete the current user's own account",
+        security: [{ sessionCookie: [] }],
+        requestBody: {
+          required: true,
+          content: json({
+            type: "object",
+            required: ["password"],
+            properties: { password: { type: "string", minLength: 1 } },
+          }),
+        },
+        responses: {
+          204: { description: "Account deleted and session cleared." },
+          400: errorResponse("Password does not match."),
+          409: errorResponse("Cannot delete the last active superadmin."),
+        },
+      },
+    },
     "/api/dashboard": {
       get: {
         tags: ["Dashboard"],
@@ -473,14 +536,26 @@ export const openApiDocument = {
     "/api/roles": {
       get: {
         tags: ["Roles"],
-        summary: "List roles with user counts",
+        summary: "List roles with search, pagination and user counts",
         security: [{ sessionCookie: [] }],
+        parameters: rolesQueryParameters,
         responses: {
           200: {
             description: "Roles available to assign.",
             content: json({
               type: "object",
-              properties: { data: { type: "array", items: roleSchema } },
+              properties: {
+                data: { type: "array", items: roleSchema },
+                meta: {
+                  type: "object",
+                  properties: {
+                    page: { type: "integer" },
+                    limit: { type: "integer" },
+                    total: { type: "integer" },
+                    totalPages: { type: "integer" },
+                  },
+                },
+              },
             }),
           },
           401: errorResponse("No valid session."),

@@ -8,6 +8,7 @@ import { Card, CardContent } from "~/components/atoms/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "~/components/atoms/ui/tabs";
 import ConfirmDialog from "~/components/molecules/ConfirmDialog.vue";
 import PaginationControls from "~/components/molecules/PaginationControls.vue";
+import PageSizeSelect from "~/components/molecules/PageSizeSelect.vue";
 import SearchField from "~/components/molecules/SearchField.vue";
 import UserFormSheet from "~/components/organisms/UserFormSheet.vue";
 import UsersTable from "~/components/organisms/UsersTable.vue";
@@ -55,6 +56,8 @@ const query = ref(initialQuery);
 const status = ref<StatusFilter>(initialStatus);
 const page = ref(1);
 const limit = ref(10);
+const sortBy = ref("created_at");
+const sortOrder = ref<"asc" | "desc">("desc");
 
 let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -76,12 +79,14 @@ const { data, pending, error, refresh } = await useAsyncData<UsersResponse>(
     const params = new URLSearchParams({
       q: query.value,
       status: status.value,
+      sort: sortBy.value,
+      order: sortOrder.value,
       page: String(page.value),
       limit: String(limit.value),
     });
     return api.fetchApi<UsersResponse>(`/api/users?${params.toString()}`);
   },
-  { watch: [query, status, page, limit] },
+  { watch: [query, status, sortBy, sortOrder, page, limit] },
 );
 
 const counts = computed(
@@ -114,6 +119,18 @@ function handleTabChange(value: string | number): void {
 
 function changePage(value: number): void {
   page.value = Math.max(1, value);
+}
+
+function changeLimit(value: number): void {
+  if (limit.value === value) return;
+  limit.value = value;
+  page.value = 1;
+}
+
+function changeSort(field: string, order: "asc" | "desc"): void {
+  sortBy.value = field;
+  sortOrder.value = order;
+  page.value = 1;
 }
 
 const formOpen = ref(false);
@@ -230,8 +247,11 @@ async function confirmDelete(): Promise<void> {
 
     <Card>
       <CardContent class="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
-        <div class="w-full max-w-sm">
-          <SearchField v-model="search" placeholder="Cari nama atau email..." />
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div class="w-full max-w-sm">
+            <SearchField v-model="search" placeholder="Cari nama atau email..." />
+          </div>
+          <PageSizeSelect :model-value="limit" @update:model-value="changeLimit" />
         </div>
         <Tabs :model-value="status" @update:model-value="handleTabChange">
           <TabsList class="h-auto max-w-full justify-start overflow-x-auto">
@@ -257,7 +277,10 @@ async function confirmDelete(): Promise<void> {
       :users="data?.data ?? []"
       :loading="initialLoading"
       :error="listError"
+      :sort-by="sortBy"
+      :sort-order="sortOrder"
       @edit="openEdit"
+      @sort="changeSort"
       @delete="askDelete"
       @retry="refresh"
     >

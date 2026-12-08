@@ -13,7 +13,7 @@ export function useRoles() {
 
     pending.value = true;
     try {
-      const response = await api.fetchApi<RolesResponse>("/api/roles");
+      const response = await api.fetchApi<RolesResponse>("/api/roles?limit=100");
       roles.value = response.data;
       loaded.value = true;
       return roles.value;

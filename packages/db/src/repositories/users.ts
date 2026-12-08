@@ -94,11 +94,25 @@ export async function userCounts(db: Knex): Promise<UserCounts> {
   return counts;
 }
 
+export type UserSortField = "name" | "email" | "role" | "status" | "last_login_at" | "created_at";
+type SortOrder = "asc" | "desc";
+
 export type ListUsersInput = {
   q: string;
   status: UserStatus | "all";
+  sort?: UserSortField;
+  order?: SortOrder;
   page: number;
   limit: number;
+};
+
+const USER_SORT_COLUMNS: Record<UserSortField, string> = {
+  name: "name",
+  email: "email",
+  role: "role",
+  status: "status",
+  last_login_at: "last_login_at",
+  created_at: "created_at",
 };
 
 export async function listUsers(
@@ -118,10 +132,14 @@ export async function listUsers(
   const totalRow = (await countQuery) as unknown as { count: string | number } | undefined;
   const total = Number(totalRow?.count ?? 0);
 
+  const sortColumn = USER_SORT_COLUMNS[input.sort ?? "created_at"];
+  const order = input.order ?? "desc";
+
   const rows = await base
     .clone()
     .select("*")
-    .orderBy("created_at", "desc")
+    .orderBy(sortColumn, order)
+    .orderBy("id", "asc")
     .limit(input.limit)
     .offset((input.page - 1) * input.limit);
 

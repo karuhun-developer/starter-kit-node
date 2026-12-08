@@ -16,6 +16,11 @@ Riwayat starter ada di docs/starter/changelog.md.
 - Seri `activitySeries` pada respons `GET /api/dashboard` dan kontrak OpenAPI.
 - Mode sidebar lebar 264 piksel di samping mode ringkas 76 piksel, dengan tombol di topbar dan preferensi tersimpan di cookie.
 - Halaman profil di `/settings/profile` untuk mengubah nama, email, dan password akun sendiri.
+- Tab Profil dan Password di halaman pengaturan, dengan bagian hapus akun di tab Profil.
+- Endpoint `DELETE /api/auth/account` untuk menghapus akun sendiri setelah konfirmasi password, dengan penolakan untuk superadmin aktif terakhir.
+- Pencarian dan pagination pada tabel peran, memakai query `q`, `page`, dan `limit` di `GET /api/roles`.
+- Pemilih jumlah baris 10, 25, 50, atau 100 di samping kotak cari pada tabel pengguna dan peran.
+- Judul kolom tabel pengguna dan peran bisa diklik untuk mengurutkan naik atau turun, dengan urutan awal `created_at` menurun dan indikator arah pada kolom aktif.
 - Endpoint `PATCH /api/auth/profile` dan `POST /api/auth/change-password`, dengan pencabutan sesi lain setelah password diganti.
 - Pengelolaan peran di `/settings/roles` beserta tabel `roles`, repository, dan endpoint `GET/POST/PATCH/DELETE /api/roles`.
 - Peran bawaan `superadmin` dan `user`, dengan migrasi yang memindahkan peran `admin` dan `member` lama.
@@ -34,6 +39,8 @@ Riwayat starter ada di docs/starter/changelog.md.
 - Topbar memuat judul halaman, pemicu command palette, tanggal, tombol tema, dan menu identitas. Pencarian data dan tautan dokumentasi dihapus dari topbar.
 - Tombol tambah pengguna dan akses pengaturan memakai peran `superadmin`, bukan `admin`.
 - Pilihan peran pada form pengguna dimuat dari `GET /api/roles` sehingga peran kustom langsung tersedia.
+- Halaman profil memakai navigasi tab vertikal di kiri dan panel isi di kanan, mengikuti pola halaman pengaturan shadcn.
+- Tabel peran memakai kotak pencarian, status kosong khusus pencarian, dan kontrol pagination yang sama dengan tabel pengguna.
 - Halaman login memakai komposisi dua panel tanpa daftar teknologi di footer dan tetap terang meskipun tema gelap dipilih.
 - Status ditangguhkan memakai badge destruktif agar tidak terlihat seperti status netral.
 - Label antarmuka diseragamkan ke bahasa Indonesia, termasuk peran, anggota, nama menu, dan judul panel.

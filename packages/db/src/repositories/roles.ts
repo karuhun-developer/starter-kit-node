@@ -24,9 +24,63 @@ export function toPublicRole(row: RoleRow, userCount = 0): PublicRole {
   };
 }
 
-export async function listRoles(db: Knex): Promise<Array<{ role: RoleRow; userCount: number }>> {
-  const rows = (await db<RoleRow>("roles as r")
-    .leftJoin("users as u", "u.role", "r.id")
+export type RoleSortField = "name" | "description" | "is_system" | "user_count" | "created_at";
+type SortOrder = "asc" | "desc";
+
+export type ListRolesInput = {
+  q?: string;
+  sort?: RoleSortField;
+  order?: SortOrder;
+  page?: number;
+  limit?: number;
+};
+
+const ROLE_SORT_COLUMNS: Record<RoleSortField, string> = {
+  name: "r.name",
+  description: "r.description",
+  is_system: "r.is_system",
+  user_count: "user_count",
+  created_at: "r.created_at",
+};
+
+export type ListRolesResult = {
+  rows: Array<{ role: RoleRow; userCount: number }>;
+  total: number;
+};
+
+export async function listRoles(db: Knex, input: ListRolesInput = {}): Promise<ListRolesResult> {
+  const q = input.q?.trim().toLowerCase() ?? "";
+  const page = input.page ?? 1;
+  const limit = input.limit ?? 100;
+  const sortColumn = ROLE_SORT_COLUMNS[input.sort ?? "created_at"];
+  const order = input.order ?? "desc";
+
+  const totalQuery = db<RoleRow>("roles as r");
+  if (q) {
+    const needle = `%${q}%`;
+    totalQuery.where((builder) => {
+      builder
+        .whereRaw("LOWER(r.name) LIKE ?", [needle])
+        .orWhereRaw("LOWER(r.description) LIKE ?", [needle])
+        .orWhereRaw("LOWER(r.id) LIKE ?", [needle]);
+    });
+  }
+  const totalRow = (await totalQuery.count({ count: "r.id" }).first()) as unknown as
+    { count: string | number } | undefined;
+  const total = Number(totalRow?.count ?? 0);
+
+  const rowsQuery = db<RoleRow>("roles as r").leftJoin("users as u", "u.role", "r.id");
+  if (q) {
+    const needle = `%${q}%`;
+    rowsQuery.where((builder) => {
+      builder
+        .whereRaw("LOWER(r.name) LIKE ?", [needle])
+        .orWhereRaw("LOWER(r.description) LIKE ?", [needle])
+        .orWhereRaw("LOWER(r.id) LIKE ?", [needle]);
+    });
+  }
+
+  const rows = (await rowsQuery
     .select("r.*")
     .count({ user_count: "u.id" })
     .groupBy(
@@ -38,13 +92,18 @@ export async function listRoles(db: Knex): Promise<Array<{ role: RoleRow; userCo
       "r.created_at",
       "r.updated_at",
     )
-    .orderBy("r.sort_order", "asc")
-    .orderBy("r.name", "asc")) as unknown as RoleWithCountRow[];
+    .orderBy(sortColumn, order)
+    .orderBy("r.name", "asc")
+    .limit(limit)
+    .offset((page - 1) * limit)) as unknown as RoleWithCountRow[];
 
-  return rows.map((row) => ({
-    role: row,
-    userCount: Number(row.user_count ?? 0),
-  }));
+  return {
+    rows: rows.map((row) => ({
+      role: row,
+      userCount: Number(row.user_count ?? 0),
+    })),
+    total,
+  };
 }
 
 export async function findRoleById(db: Knex, id: string): Promise<RoleRow | null> {

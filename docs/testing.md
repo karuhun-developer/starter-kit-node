@@ -68,7 +68,7 @@ Aturan:
 
 ## Test UI
 
-TODO: Pilih satu alat jika proyek menambah test UI otomatis. Jangan memasang dua framework sekaligus.
+Belum ada test UI otomatis di proyek ini. Verifikasi UI dilakukan manual di browser dengan daftar periksa di bawah. Menambah framework test UI baru memerlukan keputusan terpisah.
 
 Daftar periksa manual minimal:
 
@@ -85,10 +85,14 @@ Daftar periksa manual minimal:
 11. Mode gelap bertahan setelah muat ulang, dan halaman login tetap terang.
 12. Pengguna non-superadmin tidak melihat menu Pengguna dan Peran.
 13. Profil menolak email duplikat dan password saat ini yang salah.
+14. Tab Profil dan Password bisa dipindah dengan mouse dan panah keyboard.
+15. Hapus akun membuka dialog password, menolak password salah, dan tidak mengizinkan superadmin aktif terakhir menghapus diri sendiri.
+16. Tabel peran menyaring dengan kotak cari, jumlah baris bisa dipilih 10, 25, 50, atau 100, dan pagination berpindah halaman tanpa memuat ulang penuh.
+17. Judul kolom tabel pengguna dan peran mengurutkan data saat diklik, menampilkan panah arah, dan nilai `aria-sort` yang benar.
 
 ## Data test
 
-TODO: Sebut sumber data test, cara membuatnya, dan aturan agar tidak memakai data produksi.
+Test integrasi memakai SQLite in-memory yang dibuat di `beforeAll` dan dihancurkan di `afterAll`. Akun awal dibuat langsung lewat repository dengan email `admin@test.dev`. Setiap test memakai email unik atau membersihkan data yang memengaruhi hitungan. Tidak ada data produksi atau data pribadi nyata yang dipakai.
 
 ## Batasan
 

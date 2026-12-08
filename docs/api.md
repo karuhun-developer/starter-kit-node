@@ -64,28 +64,29 @@ Cookie sesi bernama `SESSION_COOKIE` (default `tg_session`) dan bersifat httpOnl
 
 ## Endpoint bawaan starter
 
-| Method | Path                         | Akses      | Keterangan                                   |
-| ------ | ---------------------------- | ---------- | -------------------------------------------- |
-| GET    | `/api/health`                | Publik     | Liveness, nama, versi, waktu                 |
-| GET    | `/api/ready`                 | Publik     | Cek koneksi database, 503 jika gagal         |
-| GET    | `/api/meta`                  | Publik     | Nama, versi, environment, URL                |
-| POST   | `/api/auth/login`            | Publik     | Login, rate limit 20 per 10 menit            |
-| POST   | `/api/auth/logout`           | Publik     | Cabut sesi, selalu 204                       |
-| GET    | `/api/auth/me`               | Login      | User saat ini                                |
-| PATCH  | `/api/auth/profile`          | Login      | Ubah nama atau email akun sendiri            |
-| POST   | `/api/auth/change-password`  | Login      | Ganti password, cabut sesi lain              |
-| GET    | `/api/dashboard`             | Login      | Statistik, pengguna terbaru, audit, antrean  |
-| GET    | `/api/roles`                 | Login      | Daftar peran beserta jumlah pengguna         |
-| POST   | `/api/roles`                 | Superadmin | Buat peran baru                              |
-| PATCH  | `/api/roles/:id`             | Superadmin | Ubah nama atau deskripsi peran               |
-| DELETE | `/api/roles/:id`             | Superadmin | Hapus peran kustom yang tidak dipakai        |
-| GET    | `/api/users`                 | Superadmin | Daftar dengan `q`, `status`, `page`, `limit` |
-| POST   | `/api/users`                 | Superadmin | Buat pengguna                                |
-| GET    | `/api/users/:id`             | Superadmin | Detail pengguna                              |
-| PATCH  | `/api/users/:id`             | Superadmin | Ubah sebagian                                |
-| DELETE | `/api/users/:id`             | Superadmin | Hapus dan cabut sesi                         |
-| GET    | `/api/admin/queue/stats`     | Superadmin | Statistik dan job gagal terbaru              |
-| POST   | `/api/admin/queue/:id/retry` | Superadmin | Kembalikan job gagal ke antrean              |
+| Method | Path                         | Akses      | Keterangan                                                    |
+| ------ | ---------------------------- | ---------- | ------------------------------------------------------------- |
+| GET    | `/api/health`                | Publik     | Liveness, nama, versi, waktu                                  |
+| GET    | `/api/ready`                 | Publik     | Cek koneksi database, 503 jika gagal                          |
+| GET    | `/api/meta`                  | Publik     | Nama, versi, environment, URL                                 |
+| POST   | `/api/auth/login`            | Publik     | Login, rate limit 20 per 10 menit                             |
+| POST   | `/api/auth/logout`           | Publik     | Cabut sesi, selalu 204                                        |
+| GET    | `/api/auth/me`               | Login      | User saat ini                                                 |
+| PATCH  | `/api/auth/profile`          | Login      | Ubah nama atau email akun sendiri                             |
+| POST   | `/api/auth/change-password`  | Login      | Ganti password, cabut sesi lain                               |
+| DELETE | `/api/auth/account`          | Login      | Hapus akun sendiri dengan konfirmasi password                 |
+| GET    | `/api/dashboard`             | Login      | Statistik, pengguna terbaru, audit, antrean                   |
+| GET    | `/api/roles`                 | Login      | Daftar peran dengan `q`, `sort`, `order`, `page`, `limit`     |
+| POST   | `/api/roles`                 | Superadmin | Buat peran baru                                               |
+| PATCH  | `/api/roles/:id`             | Superadmin | Ubah nama atau deskripsi peran                                |
+| DELETE | `/api/roles/:id`             | Superadmin | Hapus peran kustom yang tidak dipakai                         |
+| GET    | `/api/users`                 | Superadmin | Daftar dengan `q`, `status`, `sort`, `order`, `page`, `limit` |
+| POST   | `/api/users`                 | Superadmin | Buat pengguna                                                 |
+| GET    | `/api/users/:id`             | Superadmin | Detail pengguna                                               |
+| PATCH  | `/api/users/:id`             | Superadmin | Ubah sebagian                                                 |
+| DELETE | `/api/users/:id`             | Superadmin | Hapus dan cabut sesi                                          |
+| GET    | `/api/admin/queue/stats`     | Superadmin | Statistik dan job gagal terbaru                               |
+| POST   | `/api/admin/queue/:id/retry` | Superadmin | Kembalikan job gagal ke antrean                               |
 
 ## Endpoint proyek
 
@@ -101,7 +102,25 @@ curl -b cookies.txt -X POST http://localhost:3001/api/users \
   -d '{"name":"Rani","email":"rani@example.com","password":"rahasia123","role":"user","status":"active"}'
 ```
 
-TODO: Ganti contoh dengan data proyek. Jangan memakai data pribadi nyata.
+Cari peran dengan pagination:
+
+```bash
+curl -b cookies.txt "http://localhost:3001/api/roles?q=editor&sort=name&order=asc&page=1&limit=10"
+```
+
+Cari pengguna dan urutkan berdasarkan tanggal bergabung terbaru:
+
+```bash
+curl -b cookies.txt "http://localhost:3001/api/users?q=rani&sort=created_at&order=desc&page=1&limit=10"
+```
+
+Hapus akun sendiri:
+
+```bash
+curl -b cookies.txt -X DELETE http://localhost:3001/api/auth/account \
+  -H "Content-Type: application/json" \
+  -d '{"password":"rahasia123"}'
+```
 
 ## Menambah endpoint
 
@@ -114,7 +133,12 @@ TODO: Ganti contoh dengan data proyek. Jangan memakai data pribadi nyata.
 
 ## Catatan proyek
 
-TODO: Sebut kebijakan khusus proyek, misalnya versi API, batas ukuran upload, atau endpoint yang tidak publik.
+- Semua route berada di bawah prefix `/api` dan memakai validasi Zod dari `@app/shared`.
+- Error dikirim lewat middleware error terpusat dengan bentuk `{ error: { code, message, details? } }`.
+- Route pengguna, peran tulis, dan antrean admin memerlukan sesi `superadmin`. Daftar peran bisa dibaca semua pengguna yang login.
+- Endpoint hapus akun memakai body `{ password }` dan menolak penghapusan superadmin aktif terakhir.
+- Daftar pengguna dan peran menerima `sort` dan `order`. Nilai `sort` dibatasi enum kolom yang diizinkan sehingga tidak bisa dipakai untuk menyisipkan SQL. Urutan default `created_at` menurun.
+- Dokumen OpenAPI tersedia di `/openapi.json` dan `/docs`.
 
 ## Referensi
 

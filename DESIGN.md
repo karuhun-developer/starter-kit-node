@@ -146,11 +146,11 @@ Tombol bulan atau matahari di topbar berganti antara mode terang dan gelap. Ikon
 
 ### Halaman peran
 
-Tabel peran menampilkan nama, ID mesin, deskripsi, jumlah pengguna, dan tipe bawaan atau kustom. Peran bawaan `superadmin` dan `user` tidak bisa dihapus. Form tambah dan ubah memakai flyout yang sama dengan form pengguna. Dialog konfirmasi menjelaskan bahwa peran yang masih dipakai pengguna tidak bisa dihapus.
+Tabel peran menampilkan nama, ID mesin, deskripsi, jumlah pengguna, tipe bawaan atau kustom, dan tanggal dibuat. Kotak cari menyaring nama, deskripsi, dan ID peran, dengan pemilih jumlah baris 10, 25, 50, atau 100 dan pagination yang sama dengan tabel pengguna. Setiap judul kolom bisa diklik untuk mengurutkan naik atau turun, dengan ikon panah dan `aria-sort` yang menunjukkan arah aktif. Urutan awal memakai tanggal dibuat menurun. Peran bawaan `superadmin` dan `user` tidak bisa dihapus. Form tambah dan ubah memakai flyout yang sama dengan form pengguna. Dialog konfirmasi menjelaskan bahwa peran yang masih dipakai pengguna tidak bisa dihapus.
 
 ### Halaman profil
 
-Dua kartu berdampingan: informasi profil (nama dan email) serta password (password saat ini, password baru, konfirmasi). Setiap field punya label, pesan error sendiri, dan status loading pada tombol submit. Perubahan email divalidasi unik di server. Setelah password berhasil diganti, sesi lain pada akun yang sama dicabut.
+Halaman pengaturan memakai judul "Pengaturan" dengan garis pemisah, lalu dua kolom: daftar tab vertikal di kiri (Profil dan Password) serta panel isi di kanan. Tab aktif memakai latar `muted` tipis. Tab Profil berisi nama dan email dengan tombol Simpan, lalu bagian hapus akun bergaya destruktif. Tab Password berisi password saat ini, password baru, dan konfirmasi. Setiap field punya label dan pesan error sendiri. Dialog hapus akun meminta password saat ini dan menjelaskan bahwa akun, sesi, dan akses dihapus permanen. Perubahan email divalidasi unik di server. Setelah password berhasil diganti, sesi lain pada akun yang sama dicabut.
 
 ### Login
 

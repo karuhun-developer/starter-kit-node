@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { PublicRole } from "@app/shared/browser";
 import { Pencil, ShieldCheck, Trash } from "@lucide/vue";
+import { computed } from "vue";
 import AppBadge from "~/components/atoms/AppBadge.vue";
 import AppSkeleton from "~/components/atoms/AppSkeleton.vue";
 import { Button } from "~/components/atoms/ui/button";
@@ -13,6 +14,8 @@ import {
   TableRow,
 } from "~/components/atoms/ui/table";
 import EmptyState from "~/components/molecules/EmptyState.vue";
+import SortableTableHead from "~/components/molecules/SortableTableHead.vue";
+import { formatDateOnly } from "~/utils/format";
 
 const props = withDefaults(
   defineProps<{
@@ -20,26 +23,75 @@ const props = withDefaults(
     loading?: boolean;
     error?: string;
     skeletonRows?: number;
+    query?: string;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
   }>(),
-  { loading: false, skeletonRows: 3 },
+  { loading: false, skeletonRows: 3, query: "", sortBy: "created_at", sortOrder: "desc" },
 );
 
 const emit = defineEmits<{
   edit: [role: PublicRole];
   delete: [role: PublicRole];
   retry: [];
+  sort: [field: string, order: "asc" | "desc"];
 }>();
+
+const emptyTitle = computed(() => (props.query ? "Peran tidak ditemukan" : "Belum ada peran"));
+const emptyDescription = computed(() =>
+  props.query
+    ? `Tidak ada peran yang cocok dengan "${props.query}". Coba kata kunci lain.`
+    : "Tambahkan peran baru untuk mengelompokkan akses pengguna.",
+);
 </script>
 
 <template>
   <div class="overflow-hidden rounded-xl border bg-card shadow-sm">
-    <Table class="min-w-[760px]">
+    <Table class="min-w-[860px]">
       <TableHeader class="bg-muted/50">
         <TableRow class="hover:bg-transparent">
-          <TableHead class="h-11 px-4">Peran</TableHead>
-          <TableHead class="h-11 px-4">Deskripsi</TableHead>
-          <TableHead class="h-11 px-4">Pengguna</TableHead>
-          <TableHead class="h-11 px-4">Tipe</TableHead>
+          <SortableTableHead
+            field="name"
+            label="Peran"
+            :sort-by="props.sortBy"
+            :sort-order="props.sortOrder"
+            class="h-11 px-4"
+            @sort="(field, order) => emit('sort', field, order)"
+          />
+          <SortableTableHead
+            field="description"
+            label="Deskripsi"
+            :sort-by="props.sortBy"
+            :sort-order="props.sortOrder"
+            class="h-11 px-4"
+            @sort="(field, order) => emit('sort', field, order)"
+          />
+          <SortableTableHead
+            field="user_count"
+            label="Pengguna"
+            :sort-by="props.sortBy"
+            :sort-order="props.sortOrder"
+            first-order="desc"
+            class="h-11 px-4"
+            @sort="(field, order) => emit('sort', field, order)"
+          />
+          <SortableTableHead
+            field="is_system"
+            label="Tipe"
+            :sort-by="props.sortBy"
+            :sort-order="props.sortOrder"
+            class="h-11 px-4"
+            @sort="(field, order) => emit('sort', field, order)"
+          />
+          <SortableTableHead
+            field="created_at"
+            label="Dibuat"
+            :sort-by="props.sortBy"
+            :sort-order="props.sortOrder"
+            first-order="desc"
+            class="h-11 px-4"
+            @sort="(field, order) => emit('sort', field, order)"
+          />
           <TableHead class="h-11 px-4 text-right">Aksi</TableHead>
         </TableRow>
       </TableHeader>
@@ -59,12 +111,13 @@ const emit = defineEmits<{
             <TableCell class="px-4 py-3"><AppSkeleton class="h-4 w-56" /></TableCell>
             <TableCell class="px-4 py-3"><AppSkeleton class="h-4 w-12" /></TableCell>
             <TableCell class="px-4 py-3"><AppSkeleton class="h-5 w-20 rounded-full" /></TableCell>
+            <TableCell class="px-4 py-3"><AppSkeleton class="h-4 w-20" /></TableCell>
             <TableCell class="px-4 py-3"><AppSkeleton class="ml-auto h-8 w-20" /></TableCell>
           </TableRow>
         </template>
 
         <TableRow v-else-if="props.error" class="hover:bg-transparent">
-          <TableCell colspan="5" class="px-4 py-12">
+          <TableCell colspan="6" class="px-4 py-12">
             <div class="flex flex-col items-center gap-3 text-center">
               <p class="text-sm font-medium text-destructive">{{ props.error }}</p>
               <Button variant="outline" size="sm" @click="emit('retry')">Coba lagi</Button>
@@ -73,11 +126,8 @@ const emit = defineEmits<{
         </TableRow>
 
         <TableRow v-else-if="props.roles.length === 0" class="hover:bg-transparent">
-          <TableCell colspan="5" class="p-0">
-            <EmptyState
-              title="Belum ada peran"
-              description="Tambahkan peran baru untuk mengelompokkan akses pengguna."
-            />
+          <TableCell colspan="6" class="p-0">
+            <EmptyState :title="emptyTitle" :description="emptyDescription" />
           </TableCell>
         </TableRow>
 
@@ -108,6 +158,9 @@ const emit = defineEmits<{
               <AppBadge :variant="role.isSystem ? 'secondary' : 'outline'">
                 {{ role.isSystem ? "Bawaan" : "Kustom" }}
               </AppBadge>
+            </TableCell>
+            <TableCell class="px-4 py-3 text-sm text-muted-foreground">
+              {{ formatDateOnly(role.createdAt) }}
             </TableCell>
             <TableCell class="px-4 py-3">
               <div class="flex items-center justify-end gap-1">

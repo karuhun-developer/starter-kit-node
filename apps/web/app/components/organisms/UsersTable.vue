@@ -13,6 +13,7 @@ import {
   TableRow,
 } from "~/components/atoms/ui/table";
 import EmptyState from "~/components/molecules/EmptyState.vue";
+import SortableTableHead from "~/components/molecules/SortableTableHead.vue";
 import StatusBadge from "~/components/molecules/StatusBadge.vue";
 import UserIdentity from "~/components/molecules/UserIdentity.vue";
 import { useRoles } from "~/composables/useRoles";
@@ -26,14 +27,17 @@ const props = withDefaults(
     loading?: boolean;
     error?: string;
     skeletonRows?: number;
+    sortBy?: string;
+    sortOrder?: "asc" | "desc";
   }>(),
-  { loading: false, skeletonRows: 6 },
+  { loading: false, skeletonRows: 6, sortBy: "created_at", sortOrder: "desc" },
 );
 
 const emit = defineEmits<{
   edit: [user: PublicUser];
   delete: [user: PublicUser];
   retry: [];
+  sort: [field: string, order: "asc" | "desc"];
 }>();
 </script>
 
@@ -42,11 +46,48 @@ const emit = defineEmits<{
     <Table class="min-w-[920px]">
       <TableHeader class="bg-muted/50">
         <TableRow class="hover:bg-transparent">
-          <TableHead class="h-11 px-4">Pengguna</TableHead>
-          <TableHead class="h-11 px-4">Peran</TableHead>
-          <TableHead class="h-11 px-4">Status</TableHead>
-          <TableHead class="h-11 px-4">Login terakhir</TableHead>
-          <TableHead class="h-11 px-4">Bergabung</TableHead>
+          <SortableTableHead
+            field="name"
+            label="Pengguna"
+            :sort-by="props.sortBy"
+            :sort-order="props.sortOrder"
+            class="h-11 px-4"
+            @sort="(field, order) => emit('sort', field, order)"
+          />
+          <SortableTableHead
+            field="role"
+            label="Peran"
+            :sort-by="props.sortBy"
+            :sort-order="props.sortOrder"
+            class="h-11 px-4"
+            @sort="(field, order) => emit('sort', field, order)"
+          />
+          <SortableTableHead
+            field="status"
+            label="Status"
+            :sort-by="props.sortBy"
+            :sort-order="props.sortOrder"
+            class="h-11 px-4"
+            @sort="(field, order) => emit('sort', field, order)"
+          />
+          <SortableTableHead
+            field="last_login_at"
+            label="Login terakhir"
+            :sort-by="props.sortBy"
+            :sort-order="props.sortOrder"
+            first-order="desc"
+            class="h-11 px-4"
+            @sort="(field, order) => emit('sort', field, order)"
+          />
+          <SortableTableHead
+            field="created_at"
+            label="Bergabung"
+            :sort-by="props.sortBy"
+            :sort-order="props.sortOrder"
+            first-order="desc"
+            class="h-11 px-4"
+            @sort="(field, order) => emit('sort', field, order)"
+          />
           <TableHead class="h-11 px-4 text-right">Aksi</TableHead>
         </TableRow>
       </TableHeader>

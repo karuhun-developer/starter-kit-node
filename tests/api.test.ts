@@ -122,6 +122,12 @@ describe("auth and user management", () => {
     expect(list.body.data).toHaveLength(1);
     expect(list.body.meta.counts.all).toBe(2);
 
+    const sorted = await withAuth(
+      request(app).get("/api/users?sort=name&order=asc&limit=10"),
+    ).expect(200);
+    expect(sorted.body.data[0].name).toBe("Rani Puspita");
+    expect(sorted.body.meta.total).toBe(2);
+
     const updated = await withAuth(
       request(app).patch(`/api/users/${id}`).send({ name: "Rani P.", status: "suspended" }),
     ).expect(200);
@@ -181,6 +187,18 @@ describe("auth and user management", () => {
     ).expect(200);
     expect(updatedRole.body.data.name).toBe("Editor");
 
+    const searched = await withAuth(request(app).get("/api/roles?q=editor&page=1&limit=10")).expect(
+      200,
+    );
+    expect(searched.body.meta.total).toBe(1);
+    expect(searched.body.data[0].id).toBe(roleId);
+
+    const sortedRoles = await withAuth(
+      request(app).get("/api/roles?sort=name&order=asc&limit=10"),
+    ).expect(200);
+    expect(sortedRoles.body.data[0].name).toBe("Editor");
+    expect(sortedRoles.body.data.at(-1).name).toBe("User");
+
     await withAuth(request(app).delete(`/api/roles/${roleId}`)).expect(204);
 
     const profile = await withAuth(
@@ -200,6 +218,45 @@ describe("auth and user management", () => {
         .post("/api/auth/change-password")
         .send({ currentPassword: "wrong-password", newPassword: "admin1234567" }),
     ).expect(400);
+  });
+
+  it("deletes the current account with password confirmation", async () => {
+    await withAuth(
+      request(app).delete("/api/auth/account").send({ password: "wrong-password" }),
+    ).expect(400);
+
+    await withAuth(
+      request(app).delete("/api/auth/account").send({ password: "admin123456" }),
+    ).expect(409);
+
+    const email = "delete-me@test.dev";
+    const password = "delete12345";
+    await withAuth(
+      request(app).post("/api/users").send({ name: "Delete Me", email, password }),
+    ).expect(201);
+
+    const login = await request(app).post("/api/auth/login").send({ email, password }).expect(200);
+    const setCookie = login.headers["set-cookie"];
+    const raw = Array.isArray(setCookie) ? setCookie[0] : setCookie;
+    const userCookie = raw ? (raw.split(";")[0] ?? "") : "";
+
+    await request(app)
+      .delete("/api/auth/account")
+      .set("Cookie", userCookie)
+      .send({ password: "wrong-password" })
+      .expect(400);
+
+    await request(app)
+      .delete("/api/auth/account")
+      .set("Cookie", userCookie)
+      .send({ password })
+      .expect(204);
+
+    await request(app).get("/api/auth/me").set("Cookie", userCookie).expect(401);
+    await request(app).post("/api/auth/login").send({ email, password }).expect(401);
+
+    const me = await withAuth(request(app).get("/api/auth/me")).expect(200);
+    expect(me.body.data.user.email).toBe("admin@test.dev");
   });
 
   it("logs out and invalidates the session", async () => {

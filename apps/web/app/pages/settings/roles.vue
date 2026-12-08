@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import type { PublicRole } from "@app/shared/browser";
 import { Info, Plus } from "@lucide/vue";
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import AppBadge from "~/components/atoms/AppBadge.vue";
 import AppButton from "~/components/atoms/AppButton.vue";
+import { Card, CardContent } from "~/components/atoms/ui/card";
 import ConfirmDialog from "~/components/molecules/ConfirmDialog.vue";
+import PaginationControls from "~/components/molecules/PaginationControls.vue";
+import PageSizeSelect from "~/components/molecules/PageSizeSelect.vue";
+import SearchField from "~/components/molecules/SearchField.vue";
 import RoleFormSheet from "~/components/organisms/RoleFormSheet.vue";
 import RolesTable from "~/components/organisms/RolesTable.vue";
 import { apiErrorMessage, useApi } from "~/composables/useApi";
@@ -14,20 +18,72 @@ import { useToast } from "~/composables/useToast";
 definePageMeta({ title: "Peran", requiresSuperadmin: true });
 useHead({ title: "Peran" });
 
-type RolesResponse = { data: PublicRole[] };
+type RolesResponse = {
+  data: PublicRole[];
+  meta: { page: number; limit: number; total: number; totalPages: number };
+};
 type RoleFormPayload = { name: string; description: string };
 
 const api = useApi();
 const toast = useToast();
 const { fetchRoles } = useRoles();
 
-const { data, pending, error, refresh } = await useAsyncData<RolesResponse>("roles-page", () =>
-  api.fetchApi<RolesResponse>("/api/roles"),
+const search = ref("");
+const query = ref("");
+const page = ref(1);
+const limit = ref(10);
+const sortBy = ref("created_at");
+const sortOrder = ref<"asc" | "desc">("desc");
+
+let debounceTimer: ReturnType<typeof setTimeout> | undefined;
+
+watch(search, (value) => {
+  if (debounceTimer) clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(() => {
+    query.value = value.trim();
+    page.value = 1;
+  }, 300);
+});
+
+onBeforeUnmount(() => {
+  if (debounceTimer) clearTimeout(debounceTimer);
+});
+
+const { data, pending, error, refresh } = await useAsyncData<RolesResponse>(
+  "roles-page",
+  () => {
+    const params = new URLSearchParams({
+      q: query.value,
+      sort: sortBy.value,
+      order: sortOrder.value,
+      page: String(page.value),
+      limit: String(limit.value),
+    });
+    return api.fetchApi<RolesResponse>(`/api/roles?${params.toString()}`);
+  },
+  { watch: [query, sortBy, sortOrder, page, limit] },
 );
 
 const roles = computed(() => data.value?.data ?? []);
+const totalRoles = computed(() => data.value?.meta.total ?? 0);
 const initialLoading = computed(() => pending.value && !data.value);
 const listError = computed(() => (error.value ? apiErrorMessage(error.value) : undefined));
+
+function changePage(value: number): void {
+  page.value = Math.max(1, value);
+}
+
+function changeLimit(value: number): void {
+  if (limit.value === value) return;
+  limit.value = value;
+  page.value = 1;
+}
+
+function changeSort(field: string, order: "asc" | "desc"): void {
+  sortBy.value = field;
+  sortOrder.value = order;
+  page.value = 1;
+}
 
 const formOpen = ref(false);
 const editingRole = ref<PublicRole | null>(null);
@@ -104,6 +160,10 @@ async function confirmDelete(): Promise<void> {
     await api.fetchApi(`/api/roles/${target.id}`, { method: "DELETE" });
     toast.success("Peran dihapus", `${target.name} sudah tidak tersedia.`);
     deletingRole.value = null;
+
+    if ((data.value?.data.length ?? 0) === 1 && page.value > 1) {
+      page.value -= 1;
+    }
     await Promise.all([refresh(), fetchRoles(true)]);
   } catch (cause) {
     toast.error("Gagal menghapus peran", apiErrorMessage(cause));
@@ -119,7 +179,7 @@ async function confirmDelete(): Promise<void> {
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
           <p class="text-sm text-muted-foreground">Pengaturan / Peran</p>
-          <AppBadge variant="secondary">{{ roles.length }} peran</AppBadge>
+          <AppBadge variant="secondary">{{ totalRoles }} peran</AppBadge>
         </div>
         <p class="mt-1 text-sm text-muted-foreground">
           Kelola daftar peran yang bisa dipilih saat menambah atau mengubah pengguna.
@@ -142,13 +202,38 @@ async function confirmDelete(): Promise<void> {
       </p>
     </div>
 
+    <Card>
+      <CardContent class="p-4">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div class="w-full max-w-sm">
+            <SearchField v-model="search" placeholder="Cari nama atau deskripsi peran..." />
+          </div>
+          <PageSizeSelect :model-value="limit" @update:model-value="changeLimit" />
+        </div>
+      </CardContent>
+    </Card>
+
     <RolesTable
       :roles="roles"
       :loading="initialLoading"
       :error="listError"
+      :query="query"
+      :sort-by="sortBy"
+      :sort-order="sortOrder"
       @edit="openEdit"
       @delete="askDelete"
+      @sort="changeSort"
       @retry="refresh"
+    />
+
+    <PaginationControls
+      v-if="data"
+      :page="data.meta.page"
+      :total-pages="data.meta.totalPages"
+      :total="data.meta.total"
+      :limit="data.meta.limit"
+      unit="peran"
+      @update:page="changePage"
     />
 
     <RoleFormSheet

@@ -1,26 +1,18 @@
 <script setup lang="ts">
 import type { PublicUser } from "@app/shared/browser";
 import { reactive, ref, watch } from "vue";
-import AppAvatar from "~/components/atoms/AppAvatar.vue";
-import AppBadge from "~/components/atoms/AppBadge.vue";
 import AppButton from "~/components/atoms/AppButton.vue";
 import AppInput from "~/components/atoms/AppInput.vue";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "~/components/atoms/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/components/atoms/ui/tabs";
+import ConfirmDialog from "~/components/molecules/ConfirmDialog.vue";
 import FormField from "~/components/molecules/FormField.vue";
 import PasswordField from "~/components/molecules/PasswordField.vue";
 import { apiErrorMessage, useApi } from "~/composables/useApi";
 import { useAuth } from "~/composables/useAuth";
-import { useRoles } from "~/composables/useRoles";
 import { useToast } from "~/composables/useToast";
 
-definePageMeta({ title: "Profil" });
-useHead({ title: "Profil" });
+definePageMeta({ title: "Pengaturan" });
+useHead({ title: "Pengaturan" });
 
 type UserResponse = { data: { user: PublicUser } };
 type FieldIssue = { path: string; message: string };
@@ -28,7 +20,8 @@ type FieldIssue = { path: string; message: string };
 const auth = useAuth();
 const api = useApi();
 const toast = useToast();
-const { roleName } = useRoles();
+
+const activeTab = ref("profil");
 
 const profile = reactive({ name: "", email: "" });
 const profileErrors = reactive<Record<string, string>>({});
@@ -131,138 +124,199 @@ async function savePassword(): Promise<void> {
     passwordSaving.value = false;
   }
 }
+
+const deleteOpen = ref(false);
+const deletePassword = ref("");
+const deleteError = ref("");
+const deleting = ref(false);
+
+function openDelete(): void {
+  deletePassword.value = "";
+  deleteError.value = "";
+  deleteOpen.value = true;
+}
+
+function closeDelete(): void {
+  if (deleting.value) return;
+  deleteOpen.value = false;
+  deletePassword.value = "";
+  deleteError.value = "";
+}
+
+async function confirmDelete(): Promise<void> {
+  deleteError.value = "";
+  if (deletePassword.value.length === 0) {
+    deleteError.value = "Password wajib diisi untuk menghapus akun.";
+    return;
+  }
+
+  deleting.value = true;
+  try {
+    await api.fetchApi("/api/auth/account", {
+      method: "DELETE",
+      body: { password: deletePassword.value },
+    });
+    deleteOpen.value = false;
+    auth.user.value = null;
+    toast.success("Akun dihapus", "Akun dan seluruh sesinya sudah dihapus.");
+    await navigateTo("/login");
+  } catch (cause) {
+    const issues = serverFieldIssues(cause);
+    deleteError.value = issues[0]?.message ?? apiErrorMessage(cause);
+  } finally {
+    deleting.value = false;
+  }
+}
 </script>
 
 <template>
-  <div class="mx-auto w-full max-w-5xl space-y-5">
-    <div class="min-w-0">
-      <div class="flex flex-wrap items-center gap-2">
-        <p class="text-sm text-muted-foreground">Pengaturan / Profil</p>
-        <AppBadge v-if="auth.user.value" variant="secondary">
-          {{ roleName(auth.user.value.role) }}
-        </AppBadge>
-      </div>
-      <p class="mt-1 text-sm text-muted-foreground">
-        Kelola identitas dan password akun Anda sendiri.
-      </p>
-    </div>
+  <div class="mx-auto w-full max-w-3xl">
+    <header class="space-y-1 border-b border-border pb-6">
+      <h1 class="text-2xl font-semibold tracking-tight">Pengaturan</h1>
+      <p class="text-sm text-muted-foreground">Kelola profil dan pengaturan akun Anda.</p>
+    </header>
 
-    <div class="grid gap-5 lg:grid-cols-2">
-      <Card>
-        <CardHeader>
-          <CardTitle class="text-base">Informasi profil</CardTitle>
-          <CardDescription>Nama dan email ini dipakai untuk login dan notifikasi.</CardDescription>
-        </CardHeader>
-        <CardContent class="space-y-5">
-          <div class="flex items-center gap-3">
-            <AppAvatar
-              :name="profile.name || auth.user.value?.name || 'Akun'"
-              :color="auth.user.value?.avatarColor"
-              size="lg"
-            />
-            <div class="min-w-0">
-              <p class="truncate text-sm font-medium">{{ profile.name || "Tanpa nama" }}</p>
-              <p class="truncate text-xs text-muted-foreground">
-                {{ profile.email || "Belum ada email" }}
+    <Tabs v-model="activeTab" orientation="vertical" class="mt-6 flex flex-col gap-6 md:flex-row">
+      <TabsList
+        class="flex h-auto w-full shrink-0 flex-row items-stretch justify-start gap-1 overflow-x-auto rounded-none bg-transparent p-0 text-muted-foreground md:w-52 md:flex-col"
+      >
+        <TabsTrigger
+          value="profil"
+          class="flex-1 justify-center px-3 py-2 text-sm font-normal data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:shadow-none md:flex-none md:justify-start"
+        >
+          Profil
+        </TabsTrigger>
+        <TabsTrigger
+          value="password"
+          class="flex-1 justify-center px-3 py-2 text-sm font-normal data-[state=active]:bg-muted data-[state=active]:text-foreground data-[state=active]:shadow-none md:flex-none md:justify-start"
+        >
+          Password
+        </TabsTrigger>
+      </TabsList>
+
+      <div class="min-w-0 flex-1">
+        <TabsContent value="profil" class="mt-0 space-y-10">
+          <section class="space-y-4">
+            <div class="space-y-1">
+              <h2 class="text-base font-semibold">Profil</h2>
+              <p class="text-sm text-muted-foreground">Perbarui nama dan alamat email Anda.</p>
+            </div>
+
+            <div
+              v-if="profileServerError"
+              class="max-w-lg rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              role="alert"
+            >
+              {{ profileServerError }}
+            </div>
+
+            <form class="max-w-lg space-y-4" novalidate @submit.prevent="saveProfile">
+              <FormField label="Nama" for="profile-name" :error="profileErrors.name">
+                <AppInput
+                  id="profile-name"
+                  v-model="profile.name"
+                  type="text"
+                  autocomplete="name"
+                  :invalid="Boolean(profileErrors.name)"
+                />
+              </FormField>
+
+              <FormField label="Email" for="profile-email" :error="profileErrors.email">
+                <AppInput
+                  id="profile-email"
+                  v-model="profile.email"
+                  type="email"
+                  autocomplete="email"
+                  :invalid="Boolean(profileErrors.email)"
+                />
+              </FormField>
+
+              <AppButton type="submit" :loading="profileSaving">Simpan</AppButton>
+            </form>
+          </section>
+
+          <section class="max-w-lg space-y-3">
+            <div class="space-y-1">
+              <h2 class="text-base font-semibold">Hapus akun</h2>
+              <p class="text-sm text-muted-foreground">
+                Hapus akun beserta seluruh sesi dan akses yang terkait.
               </p>
             </div>
-          </div>
+            <AppButton variant="destructive" @click="openDelete">Hapus akun</AppButton>
+          </section>
+        </TabsContent>
 
-          <div
-            v-if="profileServerError"
-            class="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-            role="alert"
-          >
-            {{ profileServerError }}
-          </div>
+        <TabsContent value="password" class="mt-0">
+          <section class="max-w-lg space-y-4">
+            <div class="space-y-1">
+              <h2 class="text-base font-semibold">Password</h2>
+              <p class="text-sm text-muted-foreground">Ganti password untuk akun Anda.</p>
+            </div>
 
-          <form class="space-y-4" novalidate @submit.prevent="saveProfile">
-            <FormField label="Nama lengkap" for="profile-name" :error="profileErrors.name" required>
-              <AppInput
-                id="profile-name"
-                v-model="profile.name"
-                type="text"
-                autocomplete="name"
-                placeholder="Nama lengkap"
-                :invalid="Boolean(profileErrors.name)"
-              />
-            </FormField>
-
-            <FormField
-              label="Email"
-              for="profile-email"
-              :error="profileErrors.email"
-              required
-              hint="Email baru harus unik dan belum dipakai akun lain."
+            <div
+              v-if="passwordServerError"
+              class="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+              role="alert"
             >
-              <AppInput
-                id="profile-email"
-                v-model="profile.email"
-                type="email"
-                autocomplete="email"
-                placeholder="nama@perusahaan.com"
-                :invalid="Boolean(profileErrors.email)"
+              {{ passwordServerError }}
+            </div>
+
+            <form class="space-y-4" novalidate @submit.prevent="savePassword">
+              <PasswordField
+                id="profile-current-password"
+                v-model="password.currentPassword"
+                label="Password saat ini"
+                autocomplete="current-password"
+                :error="passwordErrors.currentPassword"
               />
-            </FormField>
 
-            <div class="flex justify-end">
-              <AppButton type="submit" :loading="profileSaving">Simpan profil</AppButton>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
+              <PasswordField
+                id="profile-new-password"
+                v-model="password.newPassword"
+                label="Password baru"
+                autocomplete="new-password"
+                hint="Minimal 8 karakter."
+                :error="passwordErrors.newPassword"
+              />
 
-      <Card>
-        <CardHeader>
-          <CardTitle class="text-base">Password</CardTitle>
-          <CardDescription>
-            Masukkan password saat ini sebelum membuat password baru.
-          </CardDescription>
-        </CardHeader>
-        <CardContent class="space-y-5">
-          <div
-            v-if="passwordServerError"
-            class="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
-            role="alert"
-          >
-            {{ passwordServerError }}
-          </div>
+              <PasswordField
+                id="profile-confirm-password"
+                v-model="password.confirmPassword"
+                label="Konfirmasi password baru"
+                autocomplete="new-password"
+                :error="passwordErrors.confirmPassword"
+              />
 
-          <form class="space-y-4" novalidate @submit.prevent="savePassword">
-            <PasswordField
-              id="profile-current-password"
-              v-model="password.currentPassword"
-              label="Password saat ini"
-              required
-              autocomplete="current-password"
-              :error="passwordErrors.currentPassword"
-            />
+              <AppButton type="submit" :loading="passwordSaving">Simpan</AppButton>
+            </form>
+          </section>
+        </TabsContent>
+      </div>
+    </Tabs>
 
-            <PasswordField
-              id="profile-new-password"
-              v-model="password.newPassword"
-              label="Password baru"
-              required
-              autocomplete="new-password"
-              :error="passwordErrors.newPassword"
-              hint="Minimal 8 karakter."
-            />
-
-            <PasswordField
-              id="profile-confirm-password"
-              v-model="password.confirmPassword"
-              label="Konfirmasi password baru"
-              required
-              autocomplete="new-password"
-              :error="passwordErrors.confirmPassword"
-            />
-
-            <div class="flex justify-end">
-              <AppButton type="submit" :loading="passwordSaving">Ganti password</AppButton>
-            </div>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+    <ConfirmDialog
+      :open="deleteOpen"
+      title="Hapus akun?"
+      description="Akun, seluruh sesi login, dan akses akan dihapus permanen. Tindakan ini tidak bisa dibatalkan."
+      confirm-label="Hapus akun"
+      :loading="deleting"
+      :confirm-disabled="deletePassword.length === 0"
+      @close="closeDelete"
+      @confirm="confirmDelete"
+    >
+      <div class="space-y-2">
+        <PasswordField
+          id="delete-account-password"
+          v-model="deletePassword"
+          label="Password saat ini"
+          autocomplete="current-password"
+          :error="deleteError"
+          @keyup.enter="confirmDelete"
+        />
+        <p class="text-xs text-muted-foreground">
+          Riwayat audit tetap tersimpan tanpa identitas akun ini.
+        </p>
+      </div>
+    </ConfirmDialog>
   </div>
 </template>
