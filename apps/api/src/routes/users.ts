@@ -4,10 +4,11 @@ import { hashPassword } from "@app/core";
 import { enqueueJob } from "@app/queue";
 import {
   addAudit,
-  countAdmins,
+  countSuperadmins,
   createUser,
   deleteUser,
   deleteUserSessions,
+  findRoleById,
   findUserByEmail,
   findUserById,
   listUsers,
@@ -16,13 +17,13 @@ import {
   type UpdateUserRow,
 } from "@app/db";
 import { createUserSchema, errors, listUsersQuerySchema, updateUserSchema } from "@app/shared";
-import { requireAdmin } from "../http/middleware/auth.ts";
+import { requireSuperadmin } from "../http/middleware/auth.ts";
 import { pathParam } from "../http/params.ts";
 
 export function userRoutes(db: Knex): Router {
   const router = Router();
 
-  router.get("/", requireAdmin(db), async (request, response) => {
+  router.get("/", requireSuperadmin(db), async (request, response) => {
     const query = listUsersQuerySchema.parse(request.query);
     const result = await listUsers(db, query);
 
@@ -38,17 +39,20 @@ export function userRoutes(db: Knex): Router {
     });
   });
 
-  router.get("/:id", requireAdmin(db), async (request, response) => {
+  router.get("/:id", requireSuperadmin(db), async (request, response) => {
     const user = await findUserById(db, pathParam(request, "id"));
     if (!user) throw errors.notFound("Pengguna tidak ditemukan.");
     response.json({ data: toPublicUser(user) });
   });
 
-  router.post("/", requireAdmin(db), async (request, response) => {
+  router.post("/", requireSuperadmin(db), async (request, response) => {
     const input = createUserSchema.parse(request.body);
     const existing = await findUserByEmail(db, input.email);
     if (existing) {
       throw errors.conflict("Email tersebut sudah terdaftar.");
+    }
+    if (!(await findRoleById(db, input.role))) {
+      throw errors.validation([{ path: "role", message: "Peran tidak ditemukan." }]);
     }
 
     const created = await createUser(db, {
@@ -81,7 +85,7 @@ export function userRoutes(db: Knex): Router {
     response.status(201).json({ data: toPublicUser(created) });
   });
 
-  router.patch("/:id", requireAdmin(db), async (request, response) => {
+  router.patch("/:id", requireSuperadmin(db), async (request, response) => {
     const input = updateUserSchema.parse(request.body);
     const target = await findUserById(db, pathParam(request, "id"));
     if (!target) throw errors.notFound("Pengguna tidak ditemukan.");
@@ -93,16 +97,20 @@ export function userRoutes(db: Knex): Router {
       }
     }
 
-    const losesAdmin =
-      target.role === "admin" &&
+    if (input.role !== undefined && !(await findRoleById(db, input.role))) {
+      throw errors.validation([{ path: "role", message: "Peran tidak ditemukan." }]);
+    }
+
+    const losesSuperadmin =
+      target.role === "superadmin" &&
       target.status === "active" &&
-      ((input.role !== undefined && input.role !== "admin") ||
+      ((input.role !== undefined && input.role !== "superadmin") ||
         (input.status !== undefined && input.status !== "active"));
 
-    if (losesAdmin) {
-      const remaining = await countAdmins(db, target.id);
+    if (losesSuperadmin) {
+      const remaining = await countSuperadmins(db, target.id);
       if (remaining === 0) {
-        throw errors.conflict("Minimal harus ada satu admin aktif.");
+        throw errors.conflict("Minimal harus ada satu superadmin aktif.");
       }
     }
 
@@ -137,7 +145,7 @@ export function userRoutes(db: Knex): Router {
     response.json({ data: toPublicUser(updated) });
   });
 
-  router.delete("/:id", requireAdmin(db), async (request, response) => {
+  router.delete("/:id", requireSuperadmin(db), async (request, response) => {
     const target = await findUserById(db, pathParam(request, "id"));
     if (!target) throw errors.notFound("Pengguna tidak ditemukan.");
 
@@ -145,10 +153,10 @@ export function userRoutes(db: Knex): Router {
       throw errors.conflict("Anda tidak bisa menghapus akun sendiri.");
     }
 
-    if (target.role === "admin" && target.status === "active") {
-      const remaining = await countAdmins(db, target.id);
+    if (target.role === "superadmin" && target.status === "active") {
+      const remaining = await countSuperadmins(db, target.id);
       if (remaining === 0) {
-        throw errors.conflict("Minimal harus ada satu admin aktif.");
+        throw errors.conflict("Minimal harus ada satu superadmin aktif.");
       }
     }
 

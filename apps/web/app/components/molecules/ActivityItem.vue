@@ -18,7 +18,7 @@ const config = computed(() => {
   if (action === "user.created") {
     return {
       label: "Pengguna dibuat",
-      tone: "bg-emerald-50 text-emerald-600",
+      tone: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400",
       icon: UserPlus,
     };
   }
@@ -32,7 +32,7 @@ const config = computed(() => {
   if (action === "user.updated") {
     return {
       label: "Data pengguna diperbarui",
-      tone: "bg-amber-50 text-amber-600",
+      tone: "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400",
       icon: SquarePen,
     };
   }
@@ -45,7 +45,7 @@ const config = computed(() => {
   }
   return {
     label: "Login berhasil",
-    tone: "bg-blue-50 text-blue-600",
+    tone: "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400",
     icon: LogIn,
   };
 });

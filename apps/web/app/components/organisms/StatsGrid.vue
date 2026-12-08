@@ -7,7 +7,7 @@ type Stats = {
   activeUsers: number;
   invitedUsers: number;
   suspendedUsers: number;
-  admins: number;
+  superadmins: number;
 };
 
 const props = defineProps<{ stats: Stats }>();
@@ -28,7 +28,7 @@ const invitedShare = computed(() => {
     <MetricCard
       label="Total pengguna"
       :value="props.stats.totalUsers"
-      :hint="`${props.stats.admins} admin aktif`"
+      :hint="`${props.stats.superadmins} superadmin aktif`"
       tone="indigo"
     >
       <template #icon>

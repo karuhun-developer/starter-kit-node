@@ -15,7 +15,10 @@ import {
 import EmptyState from "~/components/molecules/EmptyState.vue";
 import StatusBadge from "~/components/molecules/StatusBadge.vue";
 import UserIdentity from "~/components/molecules/UserIdentity.vue";
+import { useRoles } from "~/composables/useRoles";
 import { formatDateOnly, relativeTime } from "~/utils/format";
+
+const { roleName } = useRoles();
 
 const props = withDefaults(
   defineProps<{
@@ -104,11 +107,11 @@ const emit = defineEmits<{
               />
             </TableCell>
             <TableCell class="px-4 py-3">
-              <AppBadge v-if="user.role === 'admin'" variant="default">
+              <AppBadge v-if="user.role === 'superadmin'" variant="default">
                 <ShieldCheck class="size-3" aria-hidden="true" />
-                Admin
+                {{ roleName(user.role) }}
               </AppBadge>
-              <span v-else class="text-sm text-muted-foreground">Anggota</span>
+              <span v-else class="text-sm text-muted-foreground">{{ roleName(user.role) }}</span>
             </TableCell>
             <TableCell class="px-4 py-3">
               <StatusBadge :status="user.status" />

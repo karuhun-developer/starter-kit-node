@@ -7,10 +7,25 @@ const userSchema = {
     id: { type: "string", example: "usr_9f1c2d3e4b5a" },
     name: { type: "string", example: "Rani Puspita" },
     email: { type: "string", format: "email", example: "rani@example.com" },
-    role: { type: "string", enum: ["admin", "member"] },
+    role: { type: "string", example: "superadmin", description: "ID peran dari tabel roles." },
     status: { type: "string", enum: ["active", "invited", "suspended"] },
     avatarColor: { type: "string", example: "#5b57d1" },
     lastLoginAt: { type: ["string", "null"], format: "date-time" },
+    createdAt: { type: "string", format: "date-time" },
+    updatedAt: { type: "string", format: "date-time" },
+  },
+};
+
+const roleSchema = {
+  type: "object",
+  required: ["id", "name", "description", "isSystem", "sortOrder", "userCount"],
+  properties: {
+    id: { type: "string", example: "superadmin" },
+    name: { type: "string", example: "Superadmin" },
+    description: { type: "string" },
+    isSystem: { type: "boolean" },
+    sortOrder: { type: "integer" },
+    userCount: { type: "integer" },
     createdAt: { type: "string", format: "date-time" },
     updatedAt: { type: "string", format: "date-time" },
   },
@@ -127,6 +142,7 @@ export const openApiDocument = {
     { name: "Auth" },
     { name: "Dashboard" },
     { name: "Users" },
+    { name: "Roles" },
     { name: "Queue" },
   ],
   components: {
@@ -136,6 +152,7 @@ export const openApiDocument = {
     schemas: {
       Error: errorSchema,
       User: userSchema,
+      Role: roleSchema,
       UserCounts: countsSchema,
       QueueStats: queueStatsSchema,
       AuditEntry: auditSchema,
@@ -236,6 +253,56 @@ export const openApiDocument = {
         },
       },
     },
+    "/api/auth/profile": {
+      patch: {
+        tags: ["Auth"],
+        summary: "Update the current user's name or email",
+        security: [{ sessionCookie: [] }],
+        requestBody: {
+          required: true,
+          content: json({
+            type: "object",
+            properties: {
+              name: { type: "string", minLength: 2, maxLength: 80 },
+              email: { type: "string", format: "email" },
+            },
+          }),
+        },
+        responses: {
+          200: {
+            description: "Updated profile.",
+            content: json(envelope({ type: "object", properties: { user: userSchema } })),
+          },
+          400: errorResponse("Invalid payload."),
+          409: errorResponse("Email already registered."),
+        },
+      },
+    },
+    "/api/auth/change-password": {
+      post: {
+        tags: ["Auth"],
+        summary: "Change the current user's password",
+        security: [{ sessionCookie: [] }],
+        requestBody: {
+          required: true,
+          content: json({
+            type: "object",
+            required: ["currentPassword", "newPassword"],
+            properties: {
+              currentPassword: { type: "string", minLength: 1 },
+              newPassword: { type: "string", minLength: 8, maxLength: 128 },
+            },
+          }),
+        },
+        responses: {
+          200: {
+            description: "Password changed. Other sessions were revoked.",
+            content: json(envelope({ type: "object", properties: { user: userSchema } })),
+          },
+          400: errorResponse("Current password does not match."),
+        },
+      },
+    },
     "/api/dashboard": {
       get: {
         tags: ["Dashboard"],
@@ -255,7 +322,7 @@ export const openApiDocument = {
                       activeUsers: { type: "integer" },
                       invitedUsers: { type: "integer" },
                       suspendedUsers: { type: "integer" },
-                      admins: { type: "integer" },
+                      superadmins: { type: "integer" },
                     },
                   },
                   recentUsers: { type: "array", items: userSchema },
@@ -311,7 +378,7 @@ export const openApiDocument = {
             }),
           },
           401: errorResponse("No valid session."),
-          403: errorResponse("Admin role required."),
+          403: errorResponse("Superadmin role required."),
         },
       },
       post: {
@@ -327,7 +394,11 @@ export const openApiDocument = {
               name: { type: "string", minLength: 2, maxLength: 80 },
               email: { type: "string", format: "email" },
               password: { type: "string", minLength: 8, maxLength: 128 },
-              role: { type: "string", enum: ["admin", "member"], default: "member" },
+              role: {
+                type: "string",
+                default: "user",
+                description: "ID peran dari GET /api/roles.",
+              },
               status: {
                 type: "string",
                 enum: ["active", "invited", "suspended"],
@@ -373,7 +444,7 @@ export const openApiDocument = {
               name: { type: "string", minLength: 2, maxLength: 80 },
               email: { type: "string", format: "email" },
               password: { type: "string", minLength: 8, maxLength: 128 },
-              role: { type: "string", enum: ["admin", "member"] },
+              role: { type: "string", description: "ID peran dari GET /api/roles." },
               status: { type: "string", enum: ["active", "invited", "suspended"] },
             },
           }),
@@ -384,7 +455,7 @@ export const openApiDocument = {
             content: json({ type: "object", properties: { data: userSchema } }),
           },
           404: errorResponse("User not found."),
-          409: errorResponse("Email conflict or last admin guard."),
+          409: errorResponse("Email conflict or last superadmin guard."),
         },
       },
       delete: {
@@ -395,7 +466,85 @@ export const openApiDocument = {
         responses: {
           204: { description: "User deleted." },
           404: errorResponse("User not found."),
-          409: errorResponse("Cannot delete self or the last active admin."),
+          409: errorResponse("Cannot delete self or the last active superadmin."),
+        },
+      },
+    },
+    "/api/roles": {
+      get: {
+        tags: ["Roles"],
+        summary: "List roles with user counts",
+        security: [{ sessionCookie: [] }],
+        responses: {
+          200: {
+            description: "Roles available to assign.",
+            content: json({
+              type: "object",
+              properties: { data: { type: "array", items: roleSchema } },
+            }),
+          },
+          401: errorResponse("No valid session."),
+        },
+      },
+      post: {
+        tags: ["Roles"],
+        summary: "Create a role",
+        security: [{ sessionCookie: [] }],
+        requestBody: {
+          required: true,
+          content: json({
+            type: "object",
+            required: ["name"],
+            properties: {
+              name: { type: "string", minLength: 2, maxLength: 60 },
+              description: { type: "string", maxLength: 200 },
+            },
+          }),
+        },
+        responses: {
+          201: {
+            description: "Role created.",
+            content: json({ type: "object", properties: { data: roleSchema } }),
+          },
+          403: errorResponse("Superadmin role required."),
+          409: errorResponse("Role name already used."),
+        },
+      },
+    },
+    "/api/roles/{id}": {
+      patch: {
+        tags: ["Roles"],
+        summary: "Update a role",
+        security: [{ sessionCookie: [] }],
+        parameters: [idParameter],
+        requestBody: {
+          required: true,
+          content: json({
+            type: "object",
+            properties: {
+              name: { type: "string", minLength: 2, maxLength: 60 },
+              description: { type: "string", maxLength: 200 },
+            },
+          }),
+        },
+        responses: {
+          200: {
+            description: "Updated role.",
+            content: json({ type: "object", properties: { data: roleSchema } }),
+          },
+          404: errorResponse("Role not found."),
+          409: errorResponse("Role name already used."),
+        },
+      },
+      delete: {
+        tags: ["Roles"],
+        summary: "Delete a custom role",
+        security: [{ sessionCookie: [] }],
+        parameters: [idParameter],
+        responses: {
+          204: { description: "Role deleted." },
+          404: errorResponse("Role not found."),
+          409: errorResponse("System role or role still assigned to users."),
         },
       },
     },

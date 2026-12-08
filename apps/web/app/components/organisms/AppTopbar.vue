@@ -1,5 +1,15 @@
 <script setup lang="ts">
-import { BookOpen, CalendarDays, ChevronDown, LogOut, Menu, PanelLeft, Search } from "@lucide/vue";
+import {
+  CalendarDays,
+  ChevronDown,
+  LogOut,
+  Menu,
+  Moon,
+  PanelLeft,
+  Search,
+  Sun,
+  User,
+} from "@lucide/vue";
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import AppAvatar from "~/components/atoms/AppAvatar.vue";
 import { Button } from "~/components/atoms/ui/button";
@@ -11,21 +21,26 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "~/components/atoms/ui/dropdown-menu";
-import { Input } from "~/components/atoms/ui/input";
+import CommandPalette from "~/components/organisms/CommandPalette.vue";
 import { useAuth } from "~/composables/useAuth";
+import { useRoles } from "~/composables/useRoles";
+import { useTheme } from "~/composables/useTheme";
 import { todayLabel } from "~/utils/format";
 
 const props = defineProps<{ title: string; sidebarExpanded: boolean }>();
 const emit = defineEmits<{ menu: []; toggleSidebar: [] }>();
 
 const auth = useAuth();
-const config = useRuntimeConfig();
+const theme = useTheme();
+const { roleName } = useRoles();
 const loggingOut = ref(false);
-const search = ref("");
-const searchInput = ref<HTMLInputElement | null>(null);
+const paletteOpen = ref(false);
 
-const isAdmin = computed(() => auth.user.value?.role === "admin");
-const roleLabel = computed(() => (auth.user.value?.role === "admin" ? "Administrator" : "Anggota"));
+const roleLabel = computed(() => (auth.user.value ? roleName(auth.user.value.role) : "Anggota"));
+
+const themeLabel = computed(() =>
+  theme.isDark.value ? "Aktifkan mode terang" : "Aktifkan mode gelap",
+);
 
 async function handleLogout(): Promise<void> {
   if (loggingOut.value) return;
@@ -37,28 +52,24 @@ async function handleLogout(): Promise<void> {
   }
 }
 
-function submitSearch(): void {
-  const term = search.value.trim();
-  if (!term) return;
-  void navigateTo({ path: "/settings/users", query: { q: term } });
+function openProfile(): void {
+  void navigateTo("/settings/profile");
 }
 
-function focusSearch(event: KeyboardEvent): void {
-  if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
-  const target = event.target as HTMLElement | null;
-  if (target?.closest("input, textarea, select, [contenteditable='true']")) return;
-  if (!searchInput.value) return;
-  event.preventDefault();
-  searchInput.value.focus();
+function handleShortcut(event: KeyboardEvent): void {
+  if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    paletteOpen.value = !paletteOpen.value;
+  }
 }
 
-onMounted(() => window.addEventListener("keydown", focusSearch));
-onBeforeUnmount(() => window.removeEventListener("keydown", focusSearch));
+onMounted(() => window.addEventListener("keydown", handleShortcut));
+onBeforeUnmount(() => window.removeEventListener("keydown", handleShortcut));
 </script>
 
 <template>
   <header
-    class="sticky top-0 z-30 flex h-16 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:px-6 lg:px-8"
+    class="sticky top-0 z-30 flex h-16 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/80 sm:gap-3 sm:px-6 lg:px-8"
   >
     <Button
       variant="ghost"
@@ -87,33 +98,31 @@ onBeforeUnmount(() => window.removeEventListener("keydown", focusSearch));
       {{ props.title }}
     </h1>
 
-    <form
-      v-if="isAdmin"
-      class="relative hidden w-64 shrink-0 md:block xl:w-80"
-      role="search"
-      @submit.prevent="submitSearch"
+    <Button
+      variant="outline"
+      class="hidden h-9 w-56 justify-start gap-2 px-3 text-sm font-normal text-muted-foreground md:flex xl:w-72"
+      aria-label="Cari menu"
+      @click="paletteOpen = true"
     >
-      <Search
-        class="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-        aria-hidden="true"
-      />
-      <Input
-        ref="searchInput"
-        v-model="search"
-        type="search"
-        name="q"
-        class="pl-9 pr-10"
-        placeholder="Cari pengguna..."
-        aria-label="Cari pengguna"
-        @keydown.esc="search = ''"
-      />
+      <Search class="size-4" aria-hidden="true" />
+      <span class="flex-1 text-left">Cari menu...</span>
       <kbd
-        class="pointer-events-none absolute right-2.5 top-1/2 hidden -translate-y-1/2 rounded border bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground xl:block"
-        aria-hidden="true"
+        class="rounded border bg-muted px-1.5 py-0.5 font-sans text-[10px] font-medium text-muted-foreground"
       >
-        /
+        Ctrl K
       </kbd>
-    </form>
+    </Button>
+
+    <Button
+      variant="ghost"
+      size="icon"
+      class="md:hidden"
+      aria-label="Cari menu"
+      title="Cari menu"
+      @click="paletteOpen = true"
+    >
+      <Search class="size-5" aria-hidden="true" />
+    </Button>
 
     <span
       class="hidden items-center gap-2 rounded-md border px-2.5 py-1.5 text-xs text-muted-foreground xl:flex"
@@ -123,16 +132,15 @@ onBeforeUnmount(() => window.removeEventListener("keydown", focusSearch));
     </span>
 
     <Button
-      as="a"
       variant="ghost"
       size="icon"
-      :href="config.public.apiDocsUrl"
-      target="_blank"
-      rel="noreferrer"
-      aria-label="Buka dokumentasi API"
-      title="Dokumentasi API"
+      :aria-label="themeLabel"
+      :title="themeLabel"
+      :aria-pressed="theme.isDark.value"
+      @click="theme.toggle()"
     >
-      <BookOpen class="size-5" aria-hidden="true" />
+      <Sun v-if="theme.isDark.value" class="size-5" aria-hidden="true" />
+      <Moon v-else class="size-5" aria-hidden="true" />
     </Button>
 
     <DropdownMenu v-if="auth.user.value">
@@ -154,6 +162,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", focusSearch));
           <p class="mt-1 text-xs font-normal text-muted-foreground">{{ roleLabel }}</p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
+        <DropdownMenuItem @select="openProfile">
+          <User aria-hidden="true" />
+          Profil
+        </DropdownMenuItem>
+        <DropdownMenuSeparator />
         <DropdownMenuItem
           :disabled="loggingOut"
           class="text-destructive focus:text-destructive"
@@ -164,5 +177,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", focusSearch));
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+
+    <CommandPalette :open="paletteOpen" @close="paletteOpen = false" />
   </header>
 </template>

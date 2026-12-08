@@ -2,7 +2,7 @@ import { Router } from "express";
 import type { Knex } from "knex";
 import {
   auditDailySeries,
-  countAdmins,
+  countSuperadmins,
   listAudit,
   listUsers,
   toPublicUser,
@@ -15,9 +15,9 @@ export function dashboardRoutes(db: Knex): Router {
   const router = Router();
 
   router.get("/", requireAuth(db), async (_request, response) => {
-    const [counts, admins, recent, activity, activitySeries, queue] = await Promise.all([
+    const [counts, superadmins, recent, activity, activitySeries, queue] = await Promise.all([
       userCounts(db),
-      countAdmins(db),
+      countSuperadmins(db),
       listUsers(db, { q: "", status: "all", page: 1, limit: 5 }),
       listAudit(db, 8),
       auditDailySeries(db, 7),
@@ -31,7 +31,7 @@ export function dashboardRoutes(db: Knex): Router {
           activeUsers: counts.active,
           invitedUsers: counts.invited,
           suspendedUsers: counts.suspended,
-          admins,
+          superadmins,
         },
         recentUsers: recent.rows.map(toPublicUser),
         activity,

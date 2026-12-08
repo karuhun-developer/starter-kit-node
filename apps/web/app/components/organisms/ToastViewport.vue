@@ -5,7 +5,8 @@ import { useToast } from "~/composables/useToast";
 const toast = useToast();
 
 function accentClass(variant: string): string {
-  if (variant === "success") return "bg-emerald-50 text-emerald-600";
+  if (variant === "success")
+    return "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400";
   if (variant === "destructive") return "bg-destructive/10 text-destructive";
   return "bg-secondary text-secondary-foreground";
 }

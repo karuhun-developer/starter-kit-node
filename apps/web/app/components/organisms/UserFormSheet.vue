@@ -7,6 +7,7 @@ import FlyoutSheet from "~/components/molecules/FlyoutSheet.vue";
 import FormField from "~/components/molecules/FormField.vue";
 import PasswordField from "~/components/molecules/PasswordField.vue";
 import SelectField from "~/components/molecules/SelectField.vue";
+import { useRoles } from "~/composables/useRoles";
 
 type UserFormPayload = {
   name: string;
@@ -31,11 +32,13 @@ const emit = defineEmits<{
   submit: [payload: UserFormPayload];
 }>();
 
+const { roles } = useRoles();
+
 const form = reactive({
   name: "",
   email: "",
   password: "",
-  role: "member" as UserRole,
+  role: "user" as UserRole,
   status: "active" as UserStatus,
 });
 
@@ -49,10 +52,9 @@ const description = computed(() =>
     : "Buat akun baru dan tentukan akses awalnya.",
 );
 
-const roleOptions = [
-  { value: "member", label: "Anggota" },
-  { value: "admin", label: "Admin" },
-];
+const roleOptions = computed(() =>
+  roles.value.map((role) => ({ value: role.id, label: role.name })),
+);
 
 const statusOptions = [
   { value: "active", label: "Aktif" },
@@ -64,7 +66,7 @@ function reset(): void {
   form.name = props.user?.name ?? "";
   form.email = props.user?.email ?? "";
   form.password = "";
-  form.role = props.user?.role ?? "member";
+  form.role = props.user?.role ?? "user";
   form.status = props.user?.status ?? "active";
   for (const key of Object.keys(errors)) delete errors[key];
 }

@@ -1,27 +1,23 @@
 <script setup lang="ts">
-import { LayoutDashboard, LogOut, Users, X } from "@lucide/vue";
+import { LogOut, X } from "@lucide/vue";
 import { computed, ref } from "vue";
 import AppAvatar from "~/components/atoms/AppAvatar.vue";
 import AppLogo from "~/components/atoms/AppLogo.vue";
 import { useAuth } from "~/composables/useAuth";
+import { useNavigation } from "~/composables/useNavigation";
+import { useRoles } from "~/composables/useRoles";
 
 const props = defineProps<{ open: boolean; expanded: boolean }>();
 const emit = defineEmits<{ close: [] }>();
 
 const auth = useAuth();
+const { groups } = useNavigation();
+const { roleName } = useRoles();
 const route = useRoute();
 const config = useRuntimeConfig();
 const loggingOut = ref(false);
 
-const navItems = [{ label: "Dashboard", to: "/", icon: LayoutDashboard }];
-
-const settingsItems = computed(() =>
-  auth.user.value?.role === "admin"
-    ? [{ label: "Pengguna", to: "/settings/users", icon: Users }]
-    : [],
-);
-
-const roleLabel = computed(() => (auth.user.value?.role === "admin" ? "Administrator" : "Anggota"));
+const roleLabel = computed(() => (auth.user.value ? roleName(auth.user.value.role) : "Anggota"));
 
 function isActive(to: string): boolean {
   return to === "/" ? route.path === "/" : route.path.startsWith(to);
@@ -81,48 +77,16 @@ async function handleLogout(): Promise<void> {
     </div>
 
     <nav class="flex-1 space-y-6 overflow-y-auto p-3" aria-label="Navigasi utama">
-      <div>
+      <div v-for="group in groups" :key="group.label">
         <p
           class="px-2 pb-2 text-xs font-medium text-muted-foreground"
           :class="props.expanded ? '' : 'lg:hidden'"
         >
-          Ruang kerja
+          {{ group.label }}
         </p>
         <div class="space-y-1">
           <NuxtLink
-            v-for="item in navItems"
-            :key="item.to"
-            :to="item.to"
-            :title="item.label"
-            :aria-label="item.label"
-            class="focus-ring flex h-9 items-center gap-3 rounded-md px-2 text-sm font-medium transition-colors"
-            :class="[
-              isActive(item.to)
-                ? 'bg-sidebar-accent text-sidebar-accent-foreground'
-                : 'text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground',
-              props.expanded ? '' : 'lg:justify-center lg:px-0',
-            ]"
-            :aria-current="isActive(item.to) ? 'page' : undefined"
-            @click="emit('close')"
-          >
-            <component :is="item.icon" class="size-4 shrink-0" aria-hidden="true" />
-            <span class="truncate" :class="props.expanded ? '' : 'lg:hidden'">{{
-              item.label
-            }}</span>
-          </NuxtLink>
-        </div>
-      </div>
-
-      <div v-if="settingsItems.length > 0">
-        <p
-          class="px-2 pb-2 text-xs font-medium text-muted-foreground"
-          :class="props.expanded ? '' : 'lg:hidden'"
-        >
-          Pengaturan
-        </p>
-        <div class="space-y-1">
-          <NuxtLink
-            v-for="item in settingsItems"
+            v-for="item in group.items"
             :key="item.to"
             :to="item.to"
             :title="item.label"

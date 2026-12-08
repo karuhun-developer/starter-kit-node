@@ -22,8 +22,10 @@ const badgeVariant = computed<BadgeVariant>(() => {
 });
 
 const toneClass = computed(() => {
-  if (props.variant === "success") return "border-emerald-200 bg-emerald-50 text-emerald-700";
-  if (props.variant === "warning") return "border-amber-200 bg-amber-50 text-amber-700";
+  if (props.variant === "success")
+    return "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-400";
+  if (props.variant === "warning")
+    return "border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400";
   if (props.variant === "destructive")
     return "border-destructive/30 bg-destructive/10 text-destructive";
   return undefined;

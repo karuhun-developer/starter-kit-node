@@ -1,6 +1,7 @@
 import type { Knex } from "knex";
 import { hashPassword } from "@app/core";
 import { loadEnv, newId, nowIso, type UserRole, type UserStatus } from "@app/shared";
+import { ensureDefaultRoles } from "../repositories/roles.ts";
 import { createUser, findUserByEmail } from "../repositories/users.ts";
 
 type SeedUser = {
@@ -15,49 +16,49 @@ const DEMO_USERS: SeedUser[] = [
   {
     name: "Rani Puspita",
     email: "rani@example.com",
-    role: "admin",
+    role: "superadmin",
     status: "active",
     password: "demo12345",
   },
   {
     name: "Bagas Prakoso",
     email: "bagas@example.com",
-    role: "member",
+    role: "user",
     status: "active",
     password: "demo12345",
   },
   {
     name: "Sinta Maharani",
     email: "sinta@example.com",
-    role: "member",
+    role: "user",
     status: "invited",
     password: "demo12345",
   },
   {
     name: "Yoga Pratama",
     email: "yoga@example.com",
-    role: "member",
+    role: "user",
     status: "active",
     password: "demo12345",
   },
   {
     name: "Nadia Kusuma",
     email: "nadia@example.com",
-    role: "member",
+    role: "user",
     status: "suspended",
     password: "demo12345",
   },
   {
     name: "Fajar Ramadhan",
     email: "fajar@example.com",
-    role: "member",
+    role: "user",
     status: "active",
     password: "demo12345",
   },
   {
     name: "Ayu Lestari",
     email: "ayu@example.com",
-    role: "member",
+    role: "user",
     status: "invited",
     password: "demo12345",
   },
@@ -99,10 +100,12 @@ export async function seed(db: Knex): Promise<SeedResult> {
   const env = loadEnv();
   const result: SeedResult = { created: [], skipped: [] };
 
+  await ensureDefaultRoles(db);
+
   const admin = {
     name: env.SEED_ADMIN_NAME,
     email: env.SEED_ADMIN_EMAIL.toLowerCase(),
-    role: "admin" as const,
+    role: "superadmin" as const,
     status: "active" as const,
     password: env.SEED_ADMIN_PASSWORD,
   };

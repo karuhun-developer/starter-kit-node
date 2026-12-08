@@ -25,6 +25,7 @@ import StatusBadge from "~/components/molecules/StatusBadge.vue";
 import UserIdentity from "~/components/molecules/UserIdentity.vue";
 import { useApi } from "~/composables/useApi";
 import { useAuth } from "~/composables/useAuth";
+import { useRoles } from "~/composables/useRoles";
 import type { DashboardResponse } from "~/types/dashboard";
 import { formatDateOnly, relativeTime } from "~/utils/format";
 
@@ -34,6 +35,7 @@ useHead({ title: "Dashboard" });
 const auth = useAuth();
 const config = useRuntimeConfig();
 const { fetchApi } = useApi();
+const { roleName } = useRoles();
 
 const { data, pending, error, refresh } = await useAsyncData<DashboardResponse>("dashboard", () =>
   fetchApi<DashboardResponse>("/api/dashboard"),
@@ -41,7 +43,7 @@ const { data, pending, error, refresh } = await useAsyncData<DashboardResponse>(
 
 const dashboard = computed(() => data.value?.data);
 const firstName = computed(() => auth.user.value?.name.split(" ")[0] ?? "Admin");
-const isAdmin = computed(() => auth.user.value?.role === "admin");
+const isSuperadmin = computed(() => auth.user.value?.role === "superadmin");
 const errorMessage = computed(() =>
   error.value ? "Dashboard gagal dimuat. Periksa koneksi ke API lalu coba lagi." : "",
 );
@@ -95,10 +97,10 @@ const statusRows = computed<StatusRow[]>(() => {
       dot: "bg-rose-500",
     },
     {
-      key: "admins",
-      label: "Admin",
-      hint: stats.admins > 0 ? "Memegang akses penuh" : "Belum ada admin",
-      value: stats.admins,
+      key: "superadmins",
+      label: "Superadmin",
+      hint: stats.superadmins > 0 ? "Memegang akses penuh" : "Belum ada superadmin",
+      value: stats.superadmins,
       dot: "bg-blue-500",
     },
   ];
@@ -138,7 +140,7 @@ function refreshDashboard(): void {
           <RefreshCw class="size-4" aria-hidden="true" />
           Muat ulang
         </AppButton>
-        <Button v-if="isAdmin" as-child>
+        <Button v-if="isSuperadmin" as-child>
           <NuxtLink to="/settings/users">
             Kelola pengguna
             <ArrowUpRight class="size-4" aria-hidden="true" />
@@ -194,7 +196,7 @@ function refreshDashboard(): void {
           <div class="flex items-center justify-between border-t px-5 py-3 text-sm">
             <span class="text-muted-foreground">Total {{ dashboard.stats.totalUsers }} akun</span>
             <NuxtLink
-              v-if="isAdmin"
+              v-if="isSuperadmin"
               to="/settings/users"
               class="focus-ring inline-flex items-center gap-1 rounded font-medium text-foreground hover:underline"
             >
@@ -238,7 +240,7 @@ function refreshDashboard(): void {
             <AppBadge variant="secondary">{{ dashboard.recentUsers.length }} akun</AppBadge>
           </div>
           <NuxtLink
-            v-if="isAdmin"
+            v-if="isSuperadmin"
             to="/settings/users"
             class="focus-ring inline-flex items-center gap-1 rounded text-sm font-medium text-muted-foreground hover:text-foreground"
           >
@@ -263,7 +265,7 @@ function refreshDashboard(): void {
               <TableCell colspan="6" class="px-4 py-12 text-center">
                 <p class="text-sm font-medium">Belum ada pengguna</p>
                 <p class="mt-1 text-sm text-muted-foreground">
-                  Jalankan seeder untuk membuat akun admin pertama.
+                  Jalankan seeder untuk membuat akun superadmin pertama.
                 </p>
               </TableCell>
             </TableRow>
@@ -277,11 +279,11 @@ function refreshDashboard(): void {
                 />
               </TableCell>
               <TableCell class="px-4 py-3">
-                <AppBadge v-if="user.role === 'admin'" variant="default">
+                <AppBadge v-if="user.role === 'superadmin'" variant="default">
                   <ShieldCheck class="size-3" aria-hidden="true" />
-                  Admin
+                  {{ roleName(user.role) }}
                 </AppBadge>
-                <span v-else class="text-sm text-muted-foreground">Anggota</span>
+                <span v-else class="text-sm text-muted-foreground">{{ roleName(user.role) }}</span>
               </TableCell>
               <TableCell class="px-4 py-3">
                 <StatusBadge :status="user.status" />

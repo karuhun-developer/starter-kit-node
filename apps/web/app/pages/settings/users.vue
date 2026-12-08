@@ -15,7 +15,7 @@ import { apiErrorMessage, useApi } from "~/composables/useApi";
 import { useAuth } from "~/composables/useAuth";
 import { useToast } from "~/composables/useToast";
 
-definePageMeta({ title: "Pengguna", requiresAdmin: true });
+definePageMeta({ title: "Pengguna", requiresSuperadmin: true });
 useHead({ title: "Pengguna" });
 
 type StatusFilter = "all" | UserStatus;
@@ -174,7 +174,10 @@ const deleting = ref(false);
 
 function askDelete(user: PublicUser): void {
   if (user.id === auth.user.value?.id) {
-    toast.error("Tidak bisa menghapus akun sendiri", "Minta admin lain untuk menghapus akun Anda.");
+    toast.error(
+      "Tidak bisa menghapus akun sendiri",
+      "Minta superadmin lain untuk menghapus akun Anda.",
+    );
     return;
   }
   deletingUser.value = user;

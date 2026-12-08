@@ -34,9 +34,10 @@ TODO: Sebut hal yang sengaja tidak dikerjakan pada versi ini, supaya ruang lingk
 
 ## Pengguna dan peran
 
-| Peran | Kebutuhan utama | Yang boleh dilakukan |
-| ----- | --------------- | -------------------- |
-| TODO  | TODO            | TODO                 |
+| Peran        | Kebutuhan utama                                     | Yang boleh dilakukan                                            |
+| ------------ | --------------------------------------------------- | --------------------------------------------------------------- |
+| `superadmin` | Mengelola akun, peran, dan memantau operasional     | Semua menu, pengguna, peran, antrean, profil sendiri            |
+| `user`       | Mengakses dashboard dan mengelola identitas sendiri | Dashboard, profil sendiri, ganti password, melihat daftar peran |
 
 ## Alur utama
 

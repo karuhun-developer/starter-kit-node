@@ -1,9 +1,24 @@
 import type { Request } from "express";
 import { Router } from "express";
 import type { Knex } from "knex";
+import { hashPassword, verifyPassword } from "@app/core";
 import type { Env } from "@app/shared";
-import { errors, loginSchema, SESSION_COOKIE } from "@app/shared";
-import { findUserById, toPublicUser } from "@app/db";
+import {
+  changePasswordSchema,
+  errors,
+  loginSchema,
+  SESSION_COOKIE,
+  updateProfileSchema,
+} from "@app/shared";
+import {
+  addAudit,
+  deleteOtherUserSessions,
+  findUserByEmail,
+  findUserById,
+  toPublicUser,
+  updateUser,
+  type UpdateUserRow,
+} from "@app/db";
 import { authenticate, revokeSession } from "../services/auth.ts";
 import { requireAuth } from "../http/middleware/auth.ts";
 
@@ -59,6 +74,70 @@ export function authRoutes(db: Knex, env: Env): Router {
       throw errors.unauthorized();
     }
     response.json({ data: { user: toPublicUser(request.authUser) } });
+  });
+
+  router.patch("/profile", requireAuth(db), async (request, response) => {
+    const input = updateProfileSchema.parse(request.body);
+    const current = request.authUser;
+    if (!current) throw errors.unauthorized();
+
+    if (input.email && input.email !== current.email) {
+      const existing = await findUserByEmail(db, input.email);
+      if (existing && existing.id !== current.id) {
+        throw errors.conflict("Email tersebut sudah terdaftar.");
+      }
+    }
+
+    const patch: UpdateUserRow = {};
+    if (input.name !== undefined) patch.name = input.name;
+    if (input.email !== undefined) patch.email = input.email;
+
+    const updated = await updateUser(db, current.id, patch);
+    if (!updated) throw errors.notFound("Akun tidak ditemukan.");
+
+    await addAudit(db, {
+      actorId: updated.id,
+      action: "user.profile_updated",
+      targetType: "user",
+      targetId: updated.id,
+      metadata: { changed: Object.keys(patch), email: updated.email },
+      ip: request.ip ?? null,
+    });
+
+    response.json({ data: { user: toPublicUser(updated) } });
+  });
+
+  router.post("/change-password", requireAuth(db), async (request, response) => {
+    const input = changePasswordSchema.parse(request.body);
+    const current = request.authUser;
+    if (!current) throw errors.unauthorized();
+
+    if (!verifyPassword(input.currentPassword, current.password_hash)) {
+      throw errors.validation([
+        { path: "currentPassword", message: "Password saat ini tidak cocok." },
+      ]);
+    }
+
+    const updated = await updateUser(db, current.id, {
+      password_hash: hashPassword(input.newPassword),
+    });
+    if (!updated) throw errors.notFound("Akun tidak ditemukan.");
+
+    const token = (request.cookies as Record<string, string> | undefined)?.[SESSION_COOKIE];
+    if (token) {
+      await deleteOtherUserSessions(db, updated.id, token);
+    }
+
+    await addAudit(db, {
+      actorId: updated.id,
+      action: "user.password_changed",
+      targetType: "user",
+      targetId: updated.id,
+      metadata: { email: updated.email },
+      ip: request.ip ?? null,
+    });
+
+    response.json({ data: { user: toPublicUser(updated) } });
   });
 
   return router;

@@ -24,25 +24,34 @@ Konfigurasi dibaca dari `.env`. Jangan menaruh kredensial di dokumen ini.
 
 ## Skema proyek
 
-TODO: Daftar tabel yang benar-benar dipakai proyek. Jangan menyertakan tabel yang belum ada.
-
-| Tabel | Isi  | Kunci utama | Catatan |
-| ----- | ---- | ----------- | ------- |
-| TODO  | TODO | TODO        | TODO    |
+| Tabel             | Isi                                              | Kunci utama | Catatan                                  |
+| ----------------- | ------------------------------------------------ | ----------- | ---------------------------------------- |
+| `users`           | Akun, email, hash password, peran, status        | `id`        | `role` menyimpan ID dari tabel `roles`   |
+| `roles`           | Daftar peran, deskripsi, penanda bawaan          | `id`        | Seed awal: `superadmin` dan `user`       |
+| `sessions`        | Sesi login, masa berlaku, IP, user agent         | `id`        | Menyimpan hash token, bukan token mentah |
+| `jobs`            | Antrean job, payload JSON, status, percobaan     | `id`        | `payload` disimpan sebagai text JSON     |
+| `scheduled_tasks` | Kunci tugas terjadwal dan waktu jalan berikutnya | `key`       | Dipakai worker scheduler                 |
+| `audit_logs`      | Jejak aksi, aktor, target, metadata, IP          | `id`        | Sumber grafik aktivitas dashboard        |
 
 ## Relasi
 
-TODO: Jelaskan relasi antar tabel dan perilaku saat data induk dihapus.
-
-- TODO
+- `users.role` mengacu ke `roles.id`. Penghapusan peran ditolak selama masih ada pengguna yang memakainya.
+- `sessions.user_id` mengacu ke `users.id` dengan `ON DELETE CASCADE`.
+- `audit_logs.actor_id` bersifat nullable agar aksi sistem tetap tercatat setelah akun dihapus.
+- `jobs` dan `scheduled_tasks` tidak bergantung pada tabel pengguna.
+- Peran bawaan tidak bisa dihapus lewat API; peran kustom hanya bisa dihapus saat jumlah penggunanya nol.
 
 ## Data sensitif
 
 TODO: Sebut kolom yang berisi data pribadi atau rahasia, siapa yang boleh membacanya, dan berapa lama disimpan.
 
-| Kolom | Klasifikasi | Akses | Retensi |
-| ----- | ----------- | ----- | ------- |
-| TODO  | TODO        | TODO  | TODO    |
+| Kolom                       | Klasifikasi  | Akses                         | Retensi                         |
+| --------------------------- | ------------ | ----------------------------- | ------------------------------- |
+| `users.password_hash`       | Rahasia      | Tidak pernah dikirim ke klien | Sampai akun dihapus             |
+| `sessions.id`               | Rahasia      | Hanya server                  | Sampai kedaluwarsa atau dicabut |
+| `users.email`               | Data pribadi | Superadmin dan pemilik akun   | Sampai akun dihapus             |
+| `audit_logs.ip`             | Data pribadi | Superadmin lewat database     | Mengikuti retensi audit         |
+| `sessions.ip`, `user_agent` | Data pribadi | Superadmin lewat database     | Sampai sesi dihapus             |
 
 ## Migrasi
 
@@ -72,10 +81,10 @@ Aturan:
 npm run db:seed
 ```
 
-TODO: Sebut data awal yang dibuat proyek ini, sumber nilainya, dan apakah aman dijalankan berulang.
+Seeder membuat peran bawaan `superadmin` dan `user` lebih dulu, lalu akun superadmin dari nilai `SEED_ADMIN_*`. Data pengguna contoh hanya dibuat saat `NODE_ENV` bukan `production`. Seeder aman dijalankan berulang karena memeriksa email yang sudah ada dan tidak menimpa akun lama.
 
-- Admin awal: TODO
-- Data contoh: TODO
+- Admin awal: `SEED_ADMIN_NAME`, `SEED_ADMIN_EMAIL`, `SEED_ADMIN_PASSWORD`, dengan peran `superadmin`
+- Data contoh: akun demo dari `SEED_DEMO_*` bila diaktifkan, semuanya peran `user`
 
 Seeder produksi tidak boleh membuat akun demo.
 
@@ -83,11 +92,13 @@ Seeder produksi tidak boleh membuat akun demo.
 
 Query aplikasi berada di `packages/db/src/repositories/` atau `packages/queue/`. Route tidak menulis query mentah kecuali untuk kasus khusus yang terdokumentasi.
 
-TODO: Daftar repository proyek dan tanggung jawabnya.
-
-| Repository | Tanggung jawab |
-| ---------- | -------------- |
-| TODO       | TODO           |
+| Repository                     | Tanggung jawab                                                        |
+| ------------------------------ | --------------------------------------------------------------------- |
+| `users.ts`                     | Cari, buat, ubah, hapus pengguna, hitung status, hitung superadmin    |
+| `roles.ts`                     | Daftar peran, hitung pengguna per peran, buat, ubah, hapus peran      |
+| `sessions.ts`                  | Buat, cari, dan cabut sesi, termasuk sesi lain setelah ganti password |
+| `audit.ts`                     | Tulis audit log dan agregasi aktivitas harian                         |
+| `packages/queue/repository.ts` | Klaim job, tandai selesai atau gagal, reset job gagal                 |
 
 ## Backup dan retensi
 

@@ -16,6 +16,7 @@ import { authRoutes } from "../routes/auth.ts";
 import { dashboardRoutes } from "../routes/dashboard.ts";
 import { healthRoutes } from "../routes/health.ts";
 import { queueRoutes } from "../routes/queue.ts";
+import { roleRoutes } from "../routes/roles.ts";
 import { userRoutes } from "../routes/users.ts";
 import { openApiDocument } from "../openapi.ts";
 
@@ -121,6 +122,7 @@ export function createApp(options: AppOptions): express.Express {
   api.use(healthRoutes(db, env));
   api.use("/auth", authRoutes(db, env));
   api.use("/dashboard", dashboardRoutes(db));
+  api.use("/roles", roleRoutes(db));
   api.use("/users", userRoutes(db));
   api.use("/admin/queue", queueRoutes(db));
   app.use(API_PREFIX, api);

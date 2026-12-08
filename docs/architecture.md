@@ -54,7 +54,11 @@ TODO: Jelaskan alur dari browser sampai database untuk satu request penting.
 
 ## Autentikasi dan otorisasi
 
-TODO: Dokumentasikan mekanisme sesi, masa berlaku, cara mencabut akses, dan aturan role proyek ini. Baseline memakai cookie httpOnly dan tabel `sessions`.
+Login memakai cookie httpOnly bernama `SESSION_COOKIE` dengan masa berlaku dari env `SESSION_TTL_DAYS`. Token sesi disimpan sebagai hash di tabel `sessions`, bukan sebagai nilai mentah. Middleware `requireAuth` memuat pengguna aktif dari sesi, lalu `requireSuperadmin` menolak peran selain `superadmin` dengan 403.
+
+Peran disimpan di tabel `roles` dan direferensikan oleh `users.role`. Dua peran bawaan adalah `superadmin` dan `user`. Hanya `superadmin` yang bisa membuka pengaturan pengguna, pengaturan peran, dan endpoint antrean admin. Semua pengguna yang sudah login bisa membaca daftar peran, mengubah profil sendiri, dan mengganti password sendiri.
+
+Perubahan password mencabut semua sesi lain milik pengguna yang sama. Logout menghapus sesi aktif dan cookie. Guard di web memakai `requiresSuperadmin` pada meta halaman dan menyaring menu sidebar serta command palette dari sumber yang sama.
 
 ## Data
 

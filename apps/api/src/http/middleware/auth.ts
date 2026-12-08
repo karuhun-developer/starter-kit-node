@@ -23,7 +23,7 @@ export function requireAuth(db: Knex): RequestHandler {
   };
 }
 
-export function requireAdmin(db: Knex): RequestHandler {
+export function requireSuperadmin(db: Knex): RequestHandler {
   const auth = requireAuth(db);
   return (request: Request, response: Response, next: NextFunction) => {
     auth(request, response, (error?: unknown) => {
@@ -31,8 +31,8 @@ export function requireAdmin(db: Knex): RequestHandler {
         next(error);
         return;
       }
-      if (request.authUser?.role !== "admin") {
-        next(errors.forbidden("Hanya admin yang bisa mengakses pengaturan pengguna."));
+      if (request.authUser?.role !== "superadmin") {
+        next(errors.forbidden("Hanya superadmin yang bisa mengakses pengaturan ini."));
         return;
       }
       next();

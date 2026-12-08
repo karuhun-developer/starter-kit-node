@@ -5,7 +5,7 @@ export type DashboardStats = {
   activeUsers: number;
   invitedUsers: number;
   suspendedUsers: number;
-  admins: number;
+  superadmins: number;
 };
 
 export type AuditEntry = {

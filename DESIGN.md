@@ -2,7 +2,9 @@
 
 Arah visual untuk Starter Kit Node. File ini adalah sumber identitas. `.agents/antislop.md` dipakai sebagai filter, bukan pengganti arah di sini.
 
-Arah ini mengikuti **shadcn/ui new-york**: kanvas putih, permukaan kartu dengan garis tipis, teks hampir hitam, dan aksen utama hampir hitam pekat. Tidak ada gradien dekoratif, glassmorphism, atau warna aksen yang dipakai hanya agar terlihat ramai. Referensi komponen diambil dari registry shadcn-vue, lalu isinya disesuaikan dengan data yang benar-benar dimiliki starter: pengguna, audit, dan antrean job.
+Arah ini mengikuti **shadcn/ui new-york**: kanvas putih, permukaan kartu dengan garis tipis, teks hampir hitam, dan aksen utama hampir hitam pekat. Tidak ada gradien dekoratif, glassmorphism, atau warna aksen yang dipakai hanya agar terlihat ramai. Referensi komponen diambil dari registry shadcn-vue, lalu isinya disesuaikan dengan data yang benar-benar dimiliki starter: pengguna, peran, audit, dan antrean job.
+
+Tampilan default adalah mode terang. Mode gelap tersedia lewat tombol di topbar dan memakai token pasangan dari shadcn, bukan inversi warna otomatis. Tidak ada mode "system": pilihan pengguna disimpan di cookie `tg_theme` dengan nilai `light` atau `dark`.
 
 Dial: **ENERGY 2 / RHYTHM 3 / MOTION 1**.
 
@@ -39,6 +41,8 @@ Nilai token disimpan sebagai OKLCH di `apps/web/app/assets/css/main.css`. Tabel 
 | `ring`               | abu 0.708        | Focus ring                           |
 | `sidebar`            | abu 0.985        | Latar sidebar                        |
 | `chart-1..5`         | lima tone        | Grafik aktivitas                     |
+
+Mode gelap memakai blok `.dark` di file yang sama: `background` oklch 0.145, `card` 0.205, `foreground` 0.985, dan border putih transparan 10 persen. Nilai light tetap menjadi default di `:root` supaya halaman auth tidak ikut berubah saat tema gelap dipilih.
 
 Aturan pemakaian:
 
@@ -79,7 +83,7 @@ Aturan:
 
 - Desktop memakai rail ikon selebar 76 piksel sebagai mode ringkas. Rail bisa diperluas menjadi 264 piksel lewat tombol di topbar. Mode terakhir disimpan di cookie `tg_sidebar_expanded`.
 - Sidebar memakai `bg-sidebar` dengan border kanan. Saat ringkas, item navigasi memakai ikon dan tooltip lewat `aria-label` serta `title`.
-- Topbar setinggi 64 piksel, sticky, dengan latar `bg-background/95` dan blur tipis. Isinya tombol menu, tombol lipat sidebar, judul halaman, pencarian pengguna, tanggal, tautan dokumentasi API, dan menu identitas user.
+- Topbar setinggi 64 piksel, sticky, dengan latar `bg-background/95` dan blur tipis. Isinya tombol menu, tombol lipat sidebar, judul halaman, pemicu command palette, tanggal, tombol mode gelap, dan menu identitas user. Tautan dokumentasi tidak lagi ditampilkan di topbar.
 - Konten dibatasi 1440 piksel dengan padding 16 sampai 32 piksel sesuai breakpoint. Latar halaman memakai `bg-muted/30` agar kartu putih terbaca.
 - Dashboard memakai grid dua kolom: panel aktivitas lebih lebar, panel status pengguna lebih sempit. Di bawahnya strip antrean dan tabel pengguna terbaru.
 - Di mobile sidebar berubah menjadi sheet selebar 280 piksel dengan overlay. Topbar menampilkan tombol menu.
@@ -97,7 +101,7 @@ Panel fokus dashboard. Menampilkan total login, pembuatan, perubahan, dan pengha
 
 ### Panel status pengguna
 
-Empat baris status: aktif, diundang, ditangguhkan, dan admin. Setiap baris memakai kartu kecil berborder, titik status, label, persentase dari total, dan angka besar. Footer menyebut total akun dan tautan kelola.
+Empat baris status: aktif, diundang, ditangguhkan, dan superadmin. Setiap baris memakai kartu kecil berborder, titik status, label, persentase dari total, dan angka besar. Footer menyebut total akun dan tautan kelola.
 
 ### Strip antrean
 
@@ -132,9 +136,25 @@ Semua form tambah dan ubah memakai `Sheet` dari kanan. Lebarnya `sm:max-w-md` un
 
 Sidebar terang dengan latar `sidebar`, bukan hitam pekat. Ada dua mode di desktop: ringkas 76 piksel dan lebar 264 piksel. Tombol di topbar mengganti mode dengan ikon panel dan label aksesibel. Saat ringkas, item memakai ikon saja dengan `aria-label`. Saat lebar, label, judul kelompok, nama user, dan tombol keluar tampil penuh. Di mobile sidebar menjadi sheet dengan label teks.
 
+### Command palette
+
+Tombol cari di topbar membuka dialog command palette, bukan kolom pencarian data. Isinya daftar menu aplikasi yang dikelompokkan menjadi "Ruang kerja" dan "Pengaturan", dengan ikon, deskripsi singkat, dan kata kunci pencarian. Pintasan `Ctrl+K` atau `Cmd+K` membuka dan menutup palette. Panah atas dan bawah memindahkan pilihan, Enter membuka menu, Escape menutup. Menu yang butuh akses superadmin tidak muncul untuk peran lain. Empty state menyebut contoh kata kunci yang bisa dicoba.
+
+### Tema
+
+Tombol bulan atau matahari di topbar berganti antara mode terang dan gelap. Ikon dan `aria-label` mengikuti mode tujuan, dan `aria-pressed` menandai keadaan gelap. Pilihan disimpan di cookie `tg_theme` selama satu tahun. Halaman login selalu memakai token terang agar cocok dengan referensi dua panel, meskipun cookie tema berisi `dark`.
+
+### Halaman peran
+
+Tabel peran menampilkan nama, ID mesin, deskripsi, jumlah pengguna, dan tipe bawaan atau kustom. Peran bawaan `superadmin` dan `user` tidak bisa dihapus. Form tambah dan ubah memakai flyout yang sama dengan form pengguna. Dialog konfirmasi menjelaskan bahwa peran yang masih dipakai pengguna tidak bisa dihapus.
+
+### Halaman profil
+
+Dua kartu berdampingan: informasi profil (nama dan email) serta password (password saat ini, password baru, konfirmasi). Setiap field punya label, pesan error sendiri, dan status loading pada tombol submit. Perubahan email divalidasi unik di server. Setelah password berhasil diganti, sesi lain pada akun yang sama dicabut.
+
 ### Login
 
-Halaman masuk memakai komposisi dua kolom di desktop: panel kiri gelap berisi identitas produk, satu pernyataan posisi, dan garis gelombang biru tipis sebagai latar. Panel kanan berisi form di atas kanvas abu sangat terang. Di mobile hanya form yang tampil. Tidak ada daftar teknologi di footer. Kredensial demo hanya muncul jika env mengizinkan.
+Halaman masuk memakai komposisi dua kolom di desktop: panel kiri gelap berisi identitas produk, satu pernyataan posisi, dan garis gelombang biru tipis sebagai latar. Panel kanan berisi form di atas kanvas abu sangat terang. Di mobile hanya form yang tampil. Tidak ada daftar teknologi di footer. Kredensial demo hanya muncul jika env mengizinkan. Halaman auth tidak mengikuti mode gelap konsol, sehingga tetap sama dengan referensi.
 
 Form memakai `FormField`, `AppInput`, `PasswordField`, dan `AppButton`. Tombol masuk memakai aksen biru untuk menandai satu aksi utama di halaman auth, sementara sisa konsol tetap netral. Pesan error tampil per field.
 
@@ -183,3 +203,6 @@ Motion level 1: hanya transisi hover, fokus, buka-tutup panel, dan toast. Durasi
 - Tabel padat: admin memindai banyak baris, bukan membaca satu kartu besar.
 - Flyout, bukan halaman terpisah: konteks tabel tetap terlihat saat mengubah data.
 - Manrope: angka dan huruf kecil tajam di ukuran kecil, dan tidak memakai typeface default dashboard.
+- Command palette untuk menu, bukan pencarian data: pengguna berpindah halaman lebih cepat tanpa menambah endpoint pencarian baru.
+- Tema disimpan per pengguna lewat cookie: tidak ada flash mode salah setelah muat ulang, dan tidak bergantung pada preferensi sistem yang tidak diminta.
+- Peran disimpan di tabel sendiri dengan ID stabil: nama tampilan bisa diubah tanpa memutus data pengguna, dan peran kustom bisa ditambah tanpa migrasi.

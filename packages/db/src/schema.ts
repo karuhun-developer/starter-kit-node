@@ -13,6 +13,20 @@ export interface UserRow {
   updated_at: string;
 }
 
+export interface RoleRow {
+  id: string;
+  name: string;
+  description: string;
+  is_system: boolean | number;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface RoleWithCountRow extends RoleRow {
+  user_count: number | string;
+}
+
 export interface SessionRow {
   id: string;
   user_id: string;

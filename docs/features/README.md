@@ -13,11 +13,12 @@ Setiap fitur yang terlihat pengguna punya satu dokumen di folder ini. Dokumen di
 
 ## Indeks
 
-TODO: Isi tabel ini saat fitur mulai dikerjakan. Hapus baris contoh.
-
-| Fitur | Status | Dokumen |
-| ----- | ------ | ------- |
-| TODO  | TODO   | TODO    |
+| Fitur                 | Status  | Dokumen                                  |
+| --------------------- | ------- | ---------------------------------------- |
+| Profil pengguna       | selesai | [profile.md](profile.md)                 |
+| Pengelolaan peran     | selesai | [roles.md](roles.md)                     |
+| Mode terang dan gelap | selesai | [theme.md](theme.md)                     |
+| Command palette       | selesai | [command-palette.md](command-palette.md) |
 
 Status yang dipakai: `rencana`, `dikerjakan`, `selesai`, `ditunda`.
 

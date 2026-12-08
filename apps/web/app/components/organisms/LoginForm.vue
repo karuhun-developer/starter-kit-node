@@ -109,7 +109,8 @@ function fillDemo(): void {
     </div>
 
     <p class="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
-      Akses hanya untuk anggota workspace yang aktif. Hubungi admin jika akun Anda belum dibuat.
+      Akses hanya untuk anggota workspace yang aktif. Hubungi superadmin jika akun Anda belum
+      dibuat.
     </p>
   </div>
 </template>

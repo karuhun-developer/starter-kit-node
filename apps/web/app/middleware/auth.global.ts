@@ -16,7 +16,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return navigateTo({ path: "/login", query: redirect ? { redirect } : {} });
   }
 
-  if (to.meta.requiresAdmin && auth.user.value?.role !== "admin") {
+  const requiresSuperadmin = to.meta.requiresAdmin || to.meta.requiresSuperadmin;
+  if (requiresSuperadmin && auth.user.value?.role !== "superadmin") {
     return navigateTo("/");
   }
 });

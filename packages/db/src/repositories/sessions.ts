@@ -58,3 +58,11 @@ export async function deleteExpiredSessions(db: Knex): Promise<number> {
 export async function deleteUserSessions(db: Knex, userId: string): Promise<number> {
   return db("sessions").where("user_id", userId).delete();
 }
+
+export async function deleteOtherUserSessions(
+  db: Knex,
+  userId: string,
+  keepToken: string,
+): Promise<number> {
+  return db("sessions").where("user_id", userId).whereNot("id", hashToken(keepToken)).delete();
+}

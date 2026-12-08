@@ -128,8 +128,8 @@ export async function listUsers(
   return { rows, total, counts: await userCounts(db) };
 }
 
-export async function countAdmins(db: Knex, excludeId?: string): Promise<number> {
-  const query = db<UserRow>("users").where("role", "admin").where("status", "active");
+export async function countSuperadmins(db: Knex, excludeId?: string): Promise<number> {
+  const query = db<UserRow>("users").where("role", "superadmin").where("status", "active");
   if (excludeId) query.whereNot("id", excludeId);
   const row = (await query.count({ count: "id" }).first()) as unknown as
     { count: string | number } | undefined;

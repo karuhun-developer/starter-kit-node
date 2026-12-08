@@ -3,6 +3,9 @@ import { computed, ref, watch } from "vue";
 import AppSidebar from "~/components/organisms/AppSidebar.vue";
 import AppTopbar from "~/components/organisms/AppTopbar.vue";
 import ToastViewport from "~/components/organisms/ToastViewport.vue";
+import { useRoles } from "~/composables/useRoles";
+
+await useRoles().fetchRoles();
 
 const mobileOpen = ref(false);
 const sidebarExpanded = useCookie<boolean>("tg_sidebar_expanded", {

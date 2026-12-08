@@ -33,12 +33,11 @@ TODO: Sebut hal yang paling berisiko di proyek ini dan jenis test yang menjagany
 
 TODO: Perbarui tabel ini setiap kali menambah atau menghapus test.
 
-| File                                 | Isi                                                                    |
-| ------------------------------------ | ---------------------------------------------------------------------- |
-| `packages/core/src/password.test.ts` | Hash dan verifikasi password                                           |
-| `tests/queue.test.ts`                | Enqueue, klaim, selesai, backoff, gagal, idempotency, pemulihan stale  |
-| `tests/api.test.ts`                  | Health, OpenAPI, auth, guard, CRUD pengguna, audit, dashboard, antrean |
-| TODO                                 | TODO                                                                   |
+| File                                 | Isi                                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------------- |
+| `packages/core/src/password.test.ts` | Hash dan verifikasi password                                                          |
+| `tests/queue.test.ts`                | Enqueue, klaim, selesai, backoff, gagal, idempotency, pemulihan stale                 |
+| `tests/api.test.ts`                  | Health, OpenAPI, auth, guard, CRUD pengguna, peran, profil, audit, dashboard, antrean |
 
 ## Menambah test
 
@@ -65,7 +64,7 @@ Aturan:
 - Jangan memakai database file.
 - Jangan bergantung pada urutan test di luar satu `describe`.
 - Bersihkan data yang memengaruhi hitungan atau pakai email unik per test.
-- Untuk test yang mengubah role atau status admin, siapkan admin kedua.
+- Untuk test yang mengubah role atau status superadmin, siapkan superadmin kedua.
 
 ## Test UI
 
@@ -82,7 +81,10 @@ Daftar periksa manual minimal:
 7. Semua kontrol bisa dicapai dengan Tab dan focus ring terlihat.
 8. Layar 375 piksel tidak memiliki overflow horizontal di luar tabel yang memang bisa discroll.
 9. Escape menutup flyout dan modal.
-10. TODO: Tambahkan alur proyek yang wajib diuji.
+10. Command palette terbuka dengan `Ctrl+K`, menyaring menu, dan membuka halaman dengan Enter.
+11. Mode gelap bertahan setelah muat ulang, dan halaman login tetap terang.
+12. Pengguna non-superadmin tidak melihat menu Pengguna dan Peran.
+13. Profil menolak email duplikat dan password saat ini yang salah.
 
 ## Data test
 

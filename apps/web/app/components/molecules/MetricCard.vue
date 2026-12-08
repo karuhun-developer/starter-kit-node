@@ -14,9 +14,12 @@ const props = withDefaults(
 );
 
 const toneClass = computed(() => {
-  if (props.tone === "emerald") return "bg-emerald-50 text-emerald-600";
-  if (props.tone === "amber") return "bg-amber-50 text-amber-600";
-  if (props.tone === "rose") return "bg-rose-50 text-rose-600";
+  if (props.tone === "emerald")
+    return "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400";
+  if (props.tone === "amber")
+    return "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400";
+  if (props.tone === "rose")
+    return "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400";
   return "bg-secondary text-secondary-foreground";
 });
 </script>

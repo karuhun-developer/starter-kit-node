@@ -31,7 +31,7 @@ beforeAll(async () => {
     name: "Test Admin",
     email: "admin@test.dev",
     passwordHash: hashPassword("admin12345"),
-    role: "admin",
+    role: "superadmin",
     status: "active",
   });
 
@@ -89,7 +89,7 @@ describe("auth and user management", () => {
       .send({ email: "admin@test.dev", password: "admin12345" })
       .expect(200);
 
-    expect(login.body.data.user.role).toBe("admin");
+    expect(login.body.data.user.role).toBe("superadmin");
 
     const setCookie = login.headers["set-cookie"];
     const raw = Array.isArray(setCookie) ? setCookie[0] : setCookie;
@@ -106,7 +106,7 @@ describe("auth and user management", () => {
         name: "Rani Puspita",
         email: "rani@test.dev",
         password: "demo12345",
-        role: "member",
+        role: "user",
         status: "active",
       }),
     ).expect(201);
@@ -140,17 +140,17 @@ describe("auth and user management", () => {
         name: "Duplicate Admin",
         email: "admin@test.dev",
         password: "demo12345",
-        role: "member",
+        role: "user",
         status: "active",
       }),
     ).expect(409);
   });
 
-  it("keeps at least one active admin", async () => {
+  it("keeps at least one active superadmin", async () => {
     const me = await withAuth(request(app).get("/api/auth/me")).expect(200);
     const id = me.body.data.user.id as string;
 
-    await withAuth(request(app).patch(`/api/users/${id}`).send({ role: "member" })).expect(409);
+    await withAuth(request(app).patch(`/api/users/${id}`).send({ role: "user" })).expect(409);
     await withAuth(request(app).delete(`/api/users/${id}`)).expect(409);
   });
 
@@ -162,6 +162,44 @@ describe("auth and user management", () => {
 
     const queue = await withAuth(request(app).get("/api/admin/queue/stats")).expect(200);
     expect(queue.body.data.stats).toBeDefined();
+  });
+
+  it("manages roles and the current profile", async () => {
+    const roles = await withAuth(request(app).get("/api/roles")).expect(200);
+    const roleIds = (roles.body.data as Array<{ id: string }>).map((role) => role.id);
+    expect(roleIds).toContain("superadmin");
+    expect(roleIds).toContain("user");
+
+    const created = await withAuth(
+      request(app).post("/api/roles").send({ name: "Editor Konten", description: "Tim konten." }),
+    ).expect(201);
+    const roleId = created.body.data.id as string;
+    expect(created.body.data.userCount).toBe(0);
+
+    const updatedRole = await withAuth(
+      request(app).patch(`/api/roles/${roleId}`).send({ name: "Editor" }),
+    ).expect(200);
+    expect(updatedRole.body.data.name).toBe("Editor");
+
+    await withAuth(request(app).delete(`/api/roles/${roleId}`)).expect(204);
+
+    const profile = await withAuth(
+      request(app).patch("/api/auth/profile").send({ name: "Test Superadmin" }),
+    ).expect(200);
+    expect(profile.body.data.user.name).toBe("Test Superadmin");
+
+    const password = await withAuth(
+      request(app)
+        .post("/api/auth/change-password")
+        .send({ currentPassword: "admin12345", newPassword: "admin123456" }),
+    ).expect(200);
+    expect(password.body.data.user.email).toBe("admin@test.dev");
+
+    await withAuth(
+      request(app)
+        .post("/api/auth/change-password")
+        .send({ currentPassword: "wrong-password", newPassword: "admin1234567" }),
+    ).expect(400);
   });
 
   it("logs out and invalidates the session", async () => {
