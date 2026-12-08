@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { Card, CardContent, CardHeader } from "~/components/atoms/ui/card";
+import { cn } from "~/utils/cn";
 
 const props = withDefaults(
   defineProps<{
@@ -12,26 +14,29 @@ const props = withDefaults(
 );
 
 const toneClass = computed(() => {
-  if (props.tone === "emerald") return "bg-primary/10 text-primary";
-  if (props.tone === "amber") return "bg-warning/10 text-warning";
-  if (props.tone === "rose") return "bg-destructive/10 text-destructive";
-  return "bg-info/10 text-info";
+  if (props.tone === "emerald") return "bg-emerald-50 text-emerald-600";
+  if (props.tone === "amber") return "bg-amber-50 text-amber-600";
+  if (props.tone === "rose") return "bg-rose-50 text-rose-600";
+  return "bg-secondary text-secondary-foreground";
 });
 </script>
 
 <template>
-  <div class="rounded-2xl border border-border bg-card p-5">
-    <div class="flex items-start justify-between gap-3">
+  <Card>
+    <CardHeader class="flex flex-row items-start justify-between gap-3 space-y-0 pb-2">
       <div class="min-w-0">
-        <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted-foreground">
-          {{ props.label }}
-        </p>
-        <p class="nums mt-2 text-3xl font-extrabold text-foreground">{{ props.value }}</p>
+        <p class="text-sm font-medium text-muted-foreground">{{ props.label }}</p>
+        <p class="nums mt-2 text-3xl font-semibold tracking-tight">{{ props.value }}</p>
       </div>
-      <span class="flex size-10 shrink-0 items-center justify-center rounded-lg" :class="toneClass">
+      <span
+        class="flex size-9 shrink-0 items-center justify-center rounded-lg"
+        :class="cn(toneClass)"
+      >
         <slot name="icon" />
       </span>
-    </div>
-    <p v-if="props.hint" class="mt-3 text-xs text-muted-foreground">{{ props.hint }}</p>
-  </div>
+    </CardHeader>
+    <CardContent v-if="props.hint" class="pb-5">
+      <p class="text-xs text-muted-foreground">{{ props.hint }}</p>
+    </CardContent>
+  </Card>
 </template>

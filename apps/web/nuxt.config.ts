@@ -24,7 +24,7 @@ export default defineNuxtConfig({
       meta: [
         { charset: "utf-8" },
         { name: "viewport", content: "width=device-width, initial-scale=1" },
-        { name: "theme-color", content: "#070807" },
+        { name: "theme-color", content: "#ffffff" },
         {
           name: "description",
           content: "Console admin untuk mengelola pengguna, antrean, dan aktivitas.",
@@ -38,7 +38,13 @@ export default defineNuxtConfig({
     plugins: [tailwindcss()],
   },
 
-  components: [{ path: "~/components", pathPrefix: false }],
+  components: [
+    {
+      path: "~/components",
+      pathPrefix: false,
+      ignore: ["**/ui/**/index.ts"],
+    },
+  ],
 
   nitro: {
     devProxy: {

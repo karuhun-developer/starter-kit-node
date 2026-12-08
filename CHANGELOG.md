@@ -18,12 +18,14 @@ Riwayat starter ada di docs/starter/changelog.md.
 
 ### Changed
 
-- Arah visual dashboard, login, dan halaman pengguna memakai console gelap dengan aksen mint sesuai referensi aerospace.
+- Arah visual dashboard, login, dan halaman pengguna diganti penuh ke tampilan shadcn/ui terang: kanvas putih, kartu berborder tipis, dan aksen utama hampir hitam.
+- Komponen shadcn-vue new-york ditambahkan di `apps/web/app/components/atoms/ui/` untuk button, card, badge, input, label, avatar, skeleton, separator, table, textarea, dialog, sheet, dropdown-menu, select, dan tabs.
+- Seluruh atom, molekul, organism, layout, dan halaman ditulis ulang di atas primitif shadcn tanpa mengubah kontrak data atau perilaku.
+- Flyout memakai `Sheet`, konfirmasi hapus memakai `Dialog`, dropdown identitas memakai `DropdownMenu`, filter status memakai `Tabs`, dan form peran/status memakai `Select`.
 - Sidebar berubah menjadi rail ikon 76 piksel dengan sheet di mobile.
 - Logo memakai SVG baru pada layout dan favicon, menggantikan huruf M.
 - Topbar memuat pencarian pengguna, tanggal, dan tautan dokumentasi API.
 - Halaman login memakai komposisi dua panel tanpa daftar teknologi di footer.
-- Seluruh atom dan molekul disesuaikan ke palet gelap, termasuk input, badge, dialog, flyout, toast, dan tabel.
 - Status ditangguhkan memakai badge destruktif agar tidak terlihat seperti status netral.
 - Label antarmuka diseragamkan ke bahasa Indonesia, termasuk peran, anggota, nama menu, dan judul panel.
 - Halaman `/docs` memakai tema gelap `deepSpace` dengan aksen mint agar selaras dengan console admin.

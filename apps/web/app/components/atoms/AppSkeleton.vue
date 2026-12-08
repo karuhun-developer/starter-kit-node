@@ -1,3 +1,7 @@
+<script setup lang="ts">
+import { Skeleton } from "~/components/atoms/ui/skeleton";
+</script>
+
 <template>
-  <div class="animate-pulse rounded-md bg-white/[0.06]" aria-hidden="true" />
+  <Skeleton />
 </template>

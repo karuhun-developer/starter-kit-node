@@ -1,33 +1,38 @@
 <script setup lang="ts">
-import { cva, type VariantProps } from "class-variance-authority";
+import { computed } from "vue";
+import { Badge } from "~/components/atoms/ui/badge";
 import { cn } from "~/utils/cn";
 
-const badgeVariants = cva(
-  "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset",
-  {
-    variants: {
-      variant: {
-        default: "bg-accent text-accent-foreground ring-primary/25",
-        success: "bg-primary/10 text-primary ring-primary/25",
-        warning: "bg-warning/10 text-warning ring-warning/25",
-        destructive: "bg-destructive/10 text-destructive ring-destructive/25",
-        muted: "bg-muted text-muted-foreground ring-border-strong",
-        outline: "bg-transparent text-muted-foreground ring-border-strong",
-      },
-    },
-    defaultVariants: { variant: "default" },
-  },
+type BadgeVariant = "default" | "secondary" | "destructive" | "outline";
+type Variant = BadgeVariant | "success" | "warning" | "muted";
+
+const props = withDefaults(
+  defineProps<{
+    variant?: Variant;
+    dot?: boolean;
+  }>(),
+  { variant: "default", dot: false },
 );
 
-const props = defineProps<{
-  variant?: VariantProps<typeof badgeVariants>["variant"];
-  dot?: boolean;
-}>();
+const badgeVariant = computed<BadgeVariant>(() => {
+  if (props.variant === "success" || props.variant === "warning") return "outline";
+  if (props.variant === "destructive") return "outline";
+  if (props.variant === "muted") return "secondary";
+  return props.variant;
+});
+
+const toneClass = computed(() => {
+  if (props.variant === "success") return "border-emerald-200 bg-emerald-50 text-emerald-700";
+  if (props.variant === "warning") return "border-amber-200 bg-amber-50 text-amber-700";
+  if (props.variant === "destructive")
+    return "border-destructive/30 bg-destructive/10 text-destructive";
+  return undefined;
+});
 </script>
 
 <template>
-  <span :class="cn(badgeVariants({ variant: props.variant }))">
+  <Badge :variant="badgeVariant" :class="cn('gap-1.5', toneClass)">
     <span v-if="props.dot" class="size-1.5 rounded-full bg-current" aria-hidden="true" />
     <slot />
-  </span>
+  </Badge>
 </template>

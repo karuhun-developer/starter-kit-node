@@ -1,8 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref, watch } from "vue";
 import type { PublicUser, UserRole, UserStatus } from "@app/shared/browser";
-import AppButton from "~/components/atoms/AppButton.vue";
+import { Plus } from "@lucide/vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import AppBadge from "~/components/atoms/AppBadge.vue";
+import AppButton from "~/components/atoms/AppButton.vue";
+import { Card, CardContent } from "~/components/atoms/ui/card";
+import { Tabs, TabsList, TabsTrigger } from "~/components/atoms/ui/tabs";
 import ConfirmDialog from "~/components/molecules/ConfirmDialog.vue";
 import PaginationControls from "~/components/molecules/PaginationControls.vue";
 import SearchField from "~/components/molecules/SearchField.vue";
@@ -100,6 +103,13 @@ function selectStatus(value: StatusFilter): void {
   if (status.value === value) return;
   status.value = value;
   page.value = 1;
+}
+
+function handleTabChange(value: string | number): void {
+  const next = String(value);
+  if (next === "all" || next === "active" || next === "invited" || next === "suspended") {
+    selectStatus(next);
+  }
 }
 
 function changePage(value: number): void {
@@ -202,66 +212,43 @@ async function confirmDelete(): Promise<void> {
     <div class="flex flex-wrap items-center justify-between gap-4">
       <div class="min-w-0">
         <div class="flex flex-wrap items-center gap-2">
-          <p class="text-xs font-semibold text-muted-foreground">Pengaturan / Pengguna</p>
-          <AppBadge variant="muted">{{ counts.all }} akun</AppBadge>
+          <p class="text-sm text-muted-foreground">Pengaturan / Pengguna</p>
+          <AppBadge variant="secondary">{{ counts.all }} akun</AppBadge>
         </div>
-        <p class="mt-1.5 text-sm text-muted-foreground">
+        <p class="mt-1 text-sm text-muted-foreground">
           Kelola peran, status, dan akses login anggota workspace.
         </p>
       </div>
       <AppButton @click="openCreate">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          class="size-4"
-          aria-hidden="true"
-        >
-          <path d="M12 5v14M5 12h14" stroke-linecap="round" />
-        </svg>
+        <Plus class="size-4" aria-hidden="true" />
         Tambah pengguna
       </AppButton>
     </div>
 
-    <div class="rounded-2xl border border-border bg-card p-3">
-      <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+    <Card>
+      <CardContent class="flex flex-col gap-3 p-4 lg:flex-row lg:items-center lg:justify-between">
         <div class="w-full max-w-sm">
-          <SearchField v-model="search" placeholder="Cari nama atau email…" />
+          <SearchField v-model="search" placeholder="Cari nama atau email..." />
         </div>
-        <div
-          class="scrollbar-slim -mx-1 flex gap-1 overflow-x-auto px-1"
-          role="group"
-          aria-label="Filter status"
-        >
-          <button
-            v-for="filter in filters"
-            :key="filter.value"
-            type="button"
-            :aria-pressed="status === filter.value"
-            class="focus-ring flex min-h-11 shrink-0 items-center gap-2 rounded-lg px-3 text-xs font-semibold transition-colors"
-            :class="
-              status === filter.value
-                ? 'bg-accent text-accent-foreground ring-1 ring-inset ring-primary/20'
-                : 'text-muted-foreground hover:bg-elevated hover:text-foreground'
-            "
-            @click="selectStatus(filter.value)"
-          >
-            {{ filter.label }}
-            <span
-              class="nums rounded-full px-1.5 py-0.5 text-[10px] font-bold"
-              :class="
-                status === filter.value
-                  ? 'bg-primary/10 text-primary'
-                  : 'bg-muted text-muted-foreground'
-              "
+        <Tabs :model-value="status" @update:model-value="handleTabChange">
+          <TabsList class="h-auto max-w-full justify-start overflow-x-auto">
+            <TabsTrigger
+              v-for="filter in filters"
+              :key="filter.value"
+              :value="filter.value"
+              class="gap-2"
             >
-              {{ filter.count }}
-            </span>
-          </button>
-        </div>
-      </div>
-    </div>
+              {{ filter.label }}
+              <span
+                class="nums rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-medium text-muted-foreground data-[state=active]:bg-background"
+              >
+                {{ filter.count }}
+              </span>
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </CardContent>
+    </Card>
 
     <UsersTable
       :users="data?.data ?? []"

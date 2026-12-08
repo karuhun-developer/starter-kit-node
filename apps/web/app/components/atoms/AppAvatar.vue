@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { cn } from "~/utils/cn";
+import { Avatar } from "~/components/atoms/ui/avatar";
+import { AvatarFallback } from "~/components/atoms/ui/avatar";
 import { initials } from "~/utils/format";
 
 const props = withDefaults(
@@ -22,17 +23,10 @@ const label = computed(() => initials(props.name));
 </script>
 
 <template>
-  <span
-    :class="
-      cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full font-bold text-white ring-2 ring-card',
-        sizeClass,
-      )
-    "
-    :style="{ backgroundColor: props.color }"
-    :title="props.name"
-  >
-    <span aria-hidden="true">{{ label }}</span>
-    <span class="sr-only">{{ props.name }}</span>
-  </span>
+  <Avatar :class="sizeClass" :title="props.name">
+    <AvatarFallback class="font-semibold text-white" :style="{ backgroundColor: props.color }">
+      <span aria-hidden="true">{{ label }}</span>
+      <span class="sr-only">{{ props.name }}</span>
+    </AvatarFallback>
+  </Avatar>
 </template>

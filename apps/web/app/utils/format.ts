@@ -33,11 +33,15 @@ export function relativeTime(value: string | null | undefined): string {
     ["day", 86_400],
     ["hour", 3_600],
     ["minute", 60],
-    ["second", 1],
   ];
 
+  // Rentang di bawah satu menit disamakan agar teks server dan klien tidak berbeda saat hidrasi.
+  if (Math.abs(diffSeconds) < 60) {
+    return formatter.format(0, "second");
+  }
+
   for (const [unit, seconds] of units) {
-    if (Math.abs(diffSeconds) >= seconds || unit === "second") {
+    if (Math.abs(diffSeconds) >= seconds) {
       return formatter.format(Math.round(diffSeconds / seconds), unit);
     }
   }

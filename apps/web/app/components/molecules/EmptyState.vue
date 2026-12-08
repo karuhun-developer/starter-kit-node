@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { Inbox } from "@lucide/vue";
+
 const props = defineProps<{
   title: string;
   description?: string;
@@ -6,25 +8,15 @@ const props = defineProps<{
 </script>
 
 <template>
-  <div class="flex flex-col items-center justify-center px-6 py-14 text-center">
+  <div class="flex flex-col items-center justify-center px-6 py-12 text-center">
     <div
-      class="flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground ring-1 ring-inset ring-white/5"
+      class="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground"
     >
       <slot name="icon">
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          class="size-6"
-          aria-hidden="true"
-        >
-          <circle cx="11" cy="11" r="7" />
-          <path d="m20 20-3.5-3.5" stroke-linecap="round" />
-        </svg>
+        <Inbox class="size-5" aria-hidden="true" />
       </slot>
     </div>
-    <h3 class="mt-4 text-sm font-bold text-foreground">{{ props.title }}</h3>
+    <h3 class="mt-4 text-sm font-semibold">{{ props.title }}</h3>
     <p v-if="props.description" class="mt-1 max-w-sm text-sm text-muted-foreground">
       {{ props.description }}
     </p>

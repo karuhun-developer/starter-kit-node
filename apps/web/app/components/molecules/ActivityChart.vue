@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ChartLine } from "@lucide/vue";
 import { computed } from "vue";
 import type { ActivityPoint } from "~/types/dashboard";
 
@@ -70,10 +71,10 @@ const gridLines = computed(() =>
 );
 
 const legend = computed(() => [
-  { label: "Login", value: totals.value.login, color: "#6ba8ff" },
-  { label: "Dibuat", value: totals.value.created, color: "#38e0a5" },
-  { label: "Diubah", value: totals.value.updated, color: "#f4c152" },
-  { label: "Dihapus", value: totals.value.deleted, color: "#fb6175" },
+  { label: "Login", value: totals.value.login, color: "var(--color-chart-1)" },
+  { label: "Dibuat", value: totals.value.created, color: "var(--color-chart-2)" },
+  { label: "Diubah", value: totals.value.updated, color: "var(--color-chart-4)" },
+  { label: "Dihapus", value: totals.value.deleted, color: "var(--color-destructive)" },
 ]);
 
 const summary = computed(() =>
@@ -88,39 +89,28 @@ const summary = computed(() =>
       class="flex min-h-[250px] flex-col items-center justify-center px-6 text-center"
     >
       <span
-        class="flex size-12 items-center justify-center rounded-xl bg-muted text-muted-foreground ring-1 ring-inset ring-white/5"
-        aria-hidden="true"
+        class="flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground"
       >
-        <svg
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.6"
-          class="size-6"
-        >
-          <path d="M4 18V9M10 18V5M16 18v-6M22 18H2" stroke-linecap="round" />
-        </svg>
+        <ChartLine class="size-5" aria-hidden="true" />
       </span>
-      <p class="mt-4 text-sm font-semibold text-foreground">
-        Belum ada aktivitas tujuh hari terakhir
-      </p>
-      <p class="mt-1 max-w-sm text-xs leading-relaxed text-muted-foreground">
+      <p class="mt-4 text-sm font-medium">Belum ada aktivitas tujuh hari terakhir</p>
+      <p class="mt-1 max-w-sm text-sm text-muted-foreground">
         Login dan perubahan pengguna akan tercatat di sini setelah terjadi.
       </p>
     </div>
 
     <template v-else>
-      <div class="flex flex-wrap gap-x-9 gap-y-4">
+      <div class="flex flex-wrap gap-x-8 gap-y-4">
         <div v-for="item in legend" :key="item.label">
-          <div class="flex items-center gap-2 text-[11px] font-medium text-muted-foreground">
+          <div class="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <span
-              class="size-1.5 rounded-full"
+              class="size-2 rounded-full"
               :style="{ backgroundColor: item.color }"
               aria-hidden="true"
             />
             {{ item.label }}
           </div>
-          <p class="nums mt-1.5 text-2xl font-bold text-foreground">{{ item.value }}</p>
+          <p class="nums mt-1.5 text-2xl font-semibold">{{ item.value }}</p>
         </div>
       </div>
 
@@ -138,8 +128,8 @@ const summary = computed(() =>
       >
         <defs>
           <linearGradient id="activity-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#38e0a5" stop-opacity="0.28" />
-            <stop offset="100%" stop-color="#38e0a5" stop-opacity="0" />
+            <stop offset="0%" stop-color="var(--color-chart-2)" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="var(--color-chart-2)" stop-opacity="0" />
           </linearGradient>
         </defs>
 
@@ -151,15 +141,14 @@ const summary = computed(() =>
             :y1="line.y"
             :x2="width - padding.right"
             :y2="line.y"
-            stroke="#232b27"
-            stroke-dasharray="3 7"
+            stroke="var(--color-border)"
           />
           <text
             v-for="line in gridLines"
             :key="`label-${line.y}`"
             :x="padding.left - 10"
             :y="line.y + 3.5"
-            fill="#7f8a84"
+            fill="var(--color-muted-foreground)"
             font-size="10"
             text-anchor="end"
           >
@@ -171,15 +160,15 @@ const summary = computed(() =>
         <path
           :d="linePath"
           fill="none"
-          stroke="#38e0a5"
-          stroke-opacity="0.18"
+          stroke="var(--color-chart-2)"
+          stroke-opacity="0.16"
           stroke-width="8"
           stroke-linecap="round"
         />
         <path
           :d="linePath"
           fill="none"
-          stroke="#38e0a5"
+          stroke="var(--color-chart-2)"
           stroke-width="2.4"
           stroke-linecap="round"
           stroke-linejoin="round"
@@ -190,16 +179,31 @@ const summary = computed(() =>
           :y1="padding.top"
           :x2="peak.x"
           :y2="baseline"
-          stroke="#38e0a5"
-          stroke-opacity="0.25"
+          stroke="var(--color-chart-2)"
+          stroke-opacity="0.3"
           stroke-dasharray="4 6"
         />
-        <circle :cx="peak.x" :cy="peak.y" r="9" fill="#38e0a5" fill-opacity="0.12" />
-        <circle :cx="peak.x" :cy="peak.y" r="3.5" fill="#38e0a5" />
+        <circle :cx="peak.x" :cy="peak.y" r="9" fill="var(--color-chart-2)" fill-opacity="0.12" />
+        <circle :cx="peak.x" :cy="peak.y" r="3.5" fill="var(--color-chart-2)" />
 
         <g :transform="`translate(${tooltipX}, ${tooltipY})`" aria-hidden="true">
-          <rect x="-46" y="-24" width="92" height="26" rx="6" fill="#161b18" stroke="#35403a" />
-          <text x="0" y="-7" fill="#eef2ef" font-size="11" font-weight="600" text-anchor="middle">
+          <rect
+            x="-46"
+            y="-24"
+            width="92"
+            height="26"
+            rx="6"
+            fill="var(--color-popover)"
+            stroke="var(--color-border)"
+          />
+          <text
+            x="0"
+            y="-7"
+            fill="var(--color-popover-foreground)"
+            font-size="11"
+            font-weight="600"
+            text-anchor="middle"
+          >
             {{ peak.total }} aktivitas
           </text>
         </g>
@@ -209,7 +213,7 @@ const summary = computed(() =>
           :key="`x-${point.key}`"
           :x="point.x"
           :y="height - 10"
-          fill="#7f8a84"
+          fill="var(--color-muted-foreground)"
           font-size="10"
           text-anchor="middle"
         >

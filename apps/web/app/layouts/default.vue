@@ -29,7 +29,7 @@ watch(
 </script>
 
 <template>
-  <div class="min-h-screen">
+  <div class="min-h-screen bg-muted/30">
     <AppSidebar :open="mobileOpen" :expanded="sidebarExpanded" @close="mobileOpen = false" />
     <div
       class="transition-[padding] duration-200"

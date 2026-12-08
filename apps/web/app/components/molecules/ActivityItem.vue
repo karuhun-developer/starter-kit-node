@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { LogIn, LogOut, SquarePen, UserMinus, UserPlus } from "@lucide/vue";
 import { computed } from "vue";
 import { relativeTime } from "~/utils/format";
 
@@ -17,35 +18,35 @@ const config = computed(() => {
   if (action === "user.created") {
     return {
       label: "Pengguna dibuat",
-      tone: "bg-primary/10 text-primary",
-      path: "M12 5v14M5 12h14",
+      tone: "bg-emerald-50 text-emerald-600",
+      icon: UserPlus,
     };
   }
   if (action === "user.deleted") {
     return {
       label: "Pengguna dihapus",
       tone: "bg-destructive/10 text-destructive",
-      path: "M6 6l12 12M18 6 6 18",
+      icon: UserMinus,
     };
   }
   if (action === "user.updated") {
     return {
       label: "Data pengguna diperbarui",
-      tone: "bg-warning/10 text-warning",
-      path: "M4 20h4l10-10-4-4L4 16v4Z",
+      tone: "bg-amber-50 text-amber-600",
+      icon: SquarePen,
     };
   }
   if (action === "auth.logout") {
     return {
       label: "Logout",
       tone: "bg-muted text-muted-foreground",
-      path: "M15 12H3m0 0 4-4m-4 4 4 4M13 4h6v16h-6",
+      icon: LogOut,
     };
   }
   return {
     label: "Login berhasil",
-    tone: "bg-info/10 text-info",
-    path: "M15 3h4v18h-4M10 17l5-5-5-5M15 12H3",
+    tone: "bg-blue-50 text-blue-600",
+    icon: LogIn,
   };
 });
 
@@ -59,27 +60,18 @@ const target = computed(() => {
 </script>
 
 <template>
-  <li class="flex gap-3">
+  <li class="flex items-center gap-3">
     <span
-      class="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ring-white/5"
+      class="flex size-9 shrink-0 items-center justify-center rounded-full"
       :class="config.tone"
     >
-      <svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        class="size-4"
-        aria-hidden="true"
-      >
-        <path :d="config.path" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
+      <component :is="config.icon" class="size-4" aria-hidden="true" />
     </span>
     <div class="min-w-0 flex-1">
-      <p class="text-sm font-semibold text-foreground">{{ config.label }}</p>
-      <p class="truncate text-xs text-muted-foreground">{{ target }}</p>
+      <p class="text-sm font-medium">{{ config.label }}</p>
+      <p class="truncate text-sm text-muted-foreground">{{ target }}</p>
     </div>
-    <time class="shrink-0 text-[11px] text-muted-foreground" :datetime="props.entry.created_at">
+    <time class="shrink-0 text-xs text-muted-foreground" :datetime="props.entry.created_at">
       {{ relativeTime(props.entry.created_at) }}
     </time>
   </li>

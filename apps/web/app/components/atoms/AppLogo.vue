@@ -7,8 +7,9 @@ const props = withDefaults(
     size?: "sm" | "md" | "lg";
     label?: string;
     decorative?: boolean;
+    variant?: "default" | "inverted";
   }>(),
-  { size: "md", label: "Starter Kit Node", decorative: false },
+  { size: "md", label: "Template GW", decorative: false, variant: "default" },
 );
 
 const sizeClass = computed(() => {
@@ -20,34 +21,30 @@ const sizeClass = computed(() => {
 
 <template>
   <span
-    :class="cn('inline-flex shrink-0 text-primary', sizeClass)"
+    class="inline-flex shrink-0 items-center justify-center rounded-lg"
+    :class="
+      cn(
+        sizeClass,
+        props.variant === 'inverted'
+          ? 'bg-white text-[#050a16]'
+          : 'bg-primary text-primary-foreground',
+      )
+    "
     :role="props.decorative ? undefined : 'img'"
     :aria-hidden="props.decorative ? 'true' : undefined"
     :aria-label="props.decorative ? undefined : props.label"
   >
-    <svg viewBox="0 0 40 40" fill="none" class="size-full" aria-hidden="true">
-      <rect x="0.75" y="0.75" width="38.5" height="38.5" rx="11" fill="#0b110e" />
-      <rect
-        x="0.75"
-        y="0.75"
-        width="38.5"
-        height="38.5"
-        rx="11"
-        stroke="currentColor"
-        stroke-opacity="0.32"
-      />
+    <svg viewBox="0 0 24 24" fill="none" class="size-[58%]" aria-hidden="true">
+      <circle cx="12" cy="12" r="2.4" fill="currentColor" />
+      <circle cx="12" cy="4.5" r="1.4" fill="currentColor" />
+      <circle cx="18.5" cy="16" r="1.4" fill="currentColor" />
+      <circle cx="5.5" cy="16" r="1.4" fill="currentColor" />
       <path
-        d="M20 19 20 9M20 19 30 21M20 19 13 30"
+        d="M12 10V6.5M13.7 13.2l3.3 1.9M10.3 13.2l-3.3 1.9"
         stroke="currentColor"
-        stroke-opacity="0.5"
-        stroke-width="1.2"
+        stroke-width="1.4"
         stroke-linecap="round"
       />
-      <circle cx="20" cy="9" r="2.2" fill="#0b110e" stroke="currentColor" stroke-width="1.4" />
-      <circle cx="30" cy="21" r="2.2" fill="#0b110e" stroke="currentColor" stroke-width="1.4" />
-      <circle cx="13" cy="30" r="2.2" fill="#0b110e" stroke="currentColor" stroke-width="1.4" />
-      <circle cx="20" cy="19" r="4.2" fill="currentColor" />
-      <circle cx="20" cy="19" r="1.5" fill="#0b110e" />
     </svg>
   </span>
 </template>

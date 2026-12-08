@@ -3,109 +3,92 @@ import AppLogo from "~/components/atoms/AppLogo.vue";
 import ToastViewport from "~/components/organisms/ToastViewport.vue";
 
 const config = useRuntimeConfig();
-
-const capabilities = [
-  {
-    title: "Akses per peran",
-    description: "Admin mengatur peran, status, dan sesi anggota.",
-    tone: "bg-info/10 text-info",
-    path: "M12 3.5 19 6v5.2c0 4.3-2.9 7.7-7 9.3-4.1-1.6-7-5-7-9.3V6l7-2.5Z",
-  },
-  {
-    title: "Jejak audit",
-    description: "Setiap perubahan pengguna tercatat dengan waktu.",
-    tone: "bg-primary/10 text-primary",
-    path: "M5 4h14v16H5zM9 8h6M9 12h6M9 16h4",
-  },
-  {
-    title: "Antrean latar belakang",
-    description: "Job dan jadwal berjalan di worker terpisah.",
-    tone: "bg-warning/10 text-warning",
-    path: "M4 7.5 12 3l8 4.5-8 4.5-8-4.5ZM4 12l8 4.5 8-4.5M4 16.5 12 21l8-4.5",
-  },
-];
+const year = new Date().getFullYear();
 </script>
 
 <template>
-  <div class="relative min-h-screen bg-background lg:grid lg:grid-cols-[1.08fr_1fr]">
+  <div class="relative min-h-screen bg-muted/40 lg:grid lg:grid-cols-2">
     <section
-      class="relative hidden overflow-hidden border-r border-border bg-rail px-10 py-10 lg:flex lg:flex-col lg:justify-between xl:px-16 xl:py-12"
+      class="relative hidden overflow-hidden bg-[#030514] px-10 py-10 text-white lg:flex lg:flex-col lg:justify-between xl:px-14 xl:py-12"
     >
-      <div
-        class="pointer-events-none absolute inset-0"
-        style="
-          background:
-            radial-gradient(38rem 30rem at 8% -4%, rgba(56, 224, 165, 0.11), transparent 62%),
-            radial-gradient(30rem 24rem at 92% 108%, rgba(107, 168, 255, 0.05), transparent 60%);
-        "
-        aria-hidden="true"
-      />
-
-      <div class="relative flex items-center gap-3">
-        <AppLogo size="md" :label="config.public.appName" />
-        <div>
-          <p class="text-sm font-bold text-foreground">{{ config.public.appName }}</p>
-          <p class="text-[11px] font-medium text-muted-foreground">Konsol operasi</p>
-        </div>
-      </div>
-
-      <div class="relative max-w-xl py-10">
-        <p class="text-xs font-semibold tracking-[0.04em] text-primary">Konsol admin</p>
-        <h1 class="mt-4 text-[2.6rem] font-extrabold leading-[1.08] tracking-tight text-foreground">
-          Kendali akses tim, tanpa kehilangan konteks.
-        </h1>
-        <p class="mt-4 max-w-md text-sm leading-relaxed text-muted-foreground">
-          Satu konsol untuk pengguna, audit, dan antrean job. Semua data berasal dari API yang sama
-          dengan sesi login Anda.
+      <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div class="absolute -left-40 top-1/4 size-[36rem] rounded-full bg-blue-600/25 blur-3xl" />
+        <div
+          class="absolute -bottom-48 right-0 size-[32rem] rounded-full bg-cyan-500/10 blur-3xl"
+        />
+        <svg
+          class="absolute inset-0 size-full opacity-90"
+          viewBox="0 0 720 900"
+          preserveAspectRatio="xMidYMid slice"
+          fill="none"
+        >
+          <defs>
+            <linearGradient id="login-wave" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#3b82f6" stop-opacity="0" />
+              <stop offset="45%" stop-color="#60a5fa" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0.05" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M-60 560C80 400 240 700 400 520S640 330 800 470"
+            stroke="url(#login-wave)"
+            stroke-width="1.2"
+          />
+          <path
+            d="M-60 620C90 470 250 760 410 585S650 400 800 540"
+            stroke="url(#login-wave)"
+            stroke-width="1"
+            stroke-opacity="0.7"
+          />
+          <path
+            d="M-60 680C100 540 260 820 420 650S660 470 800 610"
+            stroke="url(#login-wave)"
+            stroke-width="0.8"
+            stroke-opacity="0.45"
+          />
+          <path
+            d="M-40 300C120 180 220 420 380 300S620 140 780 260"
+            stroke="url(#login-wave)"
+            stroke-width="0.8"
+            stroke-opacity="0.35"
+          />
+        </svg>
+        <p
+          class="absolute -bottom-10 left-4 select-none whitespace-nowrap text-[9rem] font-bold leading-none tracking-tighter text-white/[0.04] xl:-bottom-16 xl:text-[13rem]"
+        >
+          {{ config.public.appName }}
         </p>
-
-        <ul class="mt-9 space-y-3">
-          <li
-            v-for="item in capabilities"
-            :key="item.title"
-            class="flex items-start gap-3 rounded-xl border border-border bg-card/80 px-4 py-3.5"
-          >
-            <span
-              class="flex size-9 shrink-0 items-center justify-center rounded-lg ring-1 ring-inset ring-white/5"
-              :class="item.tone"
-              aria-hidden="true"
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.7"
-                class="size-[18px]"
-              >
-                <path :d="item.path" stroke-linecap="round" stroke-linejoin="round" />
-              </svg>
-            </span>
-            <div class="min-w-0">
-              <p class="text-sm font-semibold text-foreground">{{ item.title }}</p>
-              <p class="mt-0.5 text-xs leading-relaxed text-muted-foreground">
-                {{ item.description }}
-              </p>
-            </div>
-          </li>
-        </ul>
       </div>
 
-      <p class="relative text-xs text-muted-foreground">
-        Akses hanya untuk anggota workspace yang aktif.
+      <div class="relative flex items-center gap-2.5">
+        <AppLogo size="md" :label="config.public.appName" variant="inverted" />
+        <p class="text-xl font-semibold tracking-tight">{{ config.public.appName }}</p>
+      </div>
+
+      <div class="relative max-w-lg py-10">
+        <p class="text-xs font-medium uppercase tracking-[0.22em] text-blue-300/80">Konsol admin</p>
+        <h1 class="mt-4 text-4xl font-semibold leading-[1.12] tracking-tight xl:text-[2.9rem]">
+          Kendali penuh atas akses tim Anda.
+        </h1>
+        <p class="mt-4 max-w-md text-sm leading-relaxed text-white/60">
+          Kelola pengguna, pantau aktivitas, dan periksa antrean job dari satu konsol yang memakai
+          API dan sesi login yang sama.
+        </p>
+      </div>
+
+      <p class="relative text-xs text-white/40">
+        &copy; {{ year }} {{ config.public.appName }}. Hak cipta dilindungi.
       </p>
     </section>
 
-    <section class="flex min-h-screen flex-col">
-      <div class="flex items-center gap-3 px-5 py-5 lg:hidden">
+    <section class="flex min-h-screen flex-col bg-muted">
+      <div class="flex items-center gap-2.5 px-5 py-5 lg:hidden">
         <AppLogo size="sm" :label="config.public.appName" />
-        <div>
-          <p class="text-sm font-bold text-foreground">{{ config.public.appName }}</p>
-          <p class="text-[11px] text-muted-foreground">Konsol operasi</p>
-        </div>
+        <p class="text-base font-semibold tracking-tight">{{ config.public.appName }}</p>
       </div>
 
       <div class="flex flex-1 items-center justify-center px-5 pb-16 pt-4 sm:px-10">
-        <div class="w-full max-w-[420px] rounded-2xl border border-border bg-card p-6 sm:p-8">
+        <div class="w-full max-w-[380px]">
           <slot />
         </div>
       </div>

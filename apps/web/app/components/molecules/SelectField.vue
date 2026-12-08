@@ -1,6 +1,13 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import AppLabel from "~/components/atoms/AppLabel.vue";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "~/components/atoms/ui/select";
 
 const model = defineModel<string>({ default: "" });
 
@@ -10,41 +17,32 @@ const props = withDefaults(
     label?: string;
     error?: string;
     disabled?: boolean;
+    placeholder?: string;
     options: Array<{ value: string; label: string }>;
   }>(),
-  { disabled: false },
+  { disabled: false, placeholder: "Pilih opsi" },
 );
 
 const invalid = computed(() => Boolean(props.error));
 </script>
 
 <template>
-  <div class="space-y-1.5">
+  <div class="space-y-2">
     <AppLabel v-if="props.label" :for="props.id">{{ props.label }}</AppLabel>
-    <div class="relative">
-      <select
+    <Select v-model="model" :disabled="props.disabled">
+      <SelectTrigger
         :id="props.id"
-        v-model="model"
-        :disabled="props.disabled"
         :aria-invalid="invalid || undefined"
-        class="focus-ring h-11 w-full appearance-none rounded-lg border border-input bg-shell px-3 pr-9 text-sm text-foreground transition-colors disabled:cursor-not-allowed disabled:bg-muted disabled:opacity-60"
-        :class="invalid && 'border-destructive'"
+        :class="invalid && 'border-destructive focus:ring-destructive/40'"
       >
-        <option v-for="option in props.options" :key="option.value" :value="option.value">
+        <SelectValue :placeholder="props.placeholder" />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem v-for="option in props.options" :key="option.value" :value="option.value">
           {{ option.label }}
-        </option>
-      </select>
-      <svg
-        class="pointer-events-none absolute right-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        aria-hidden="true"
-      >
-        <path d="m6 9 6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-      </svg>
-    </div>
+        </SelectItem>
+      </SelectContent>
+    </Select>
     <p v-if="props.error" class="text-xs font-medium text-destructive">{{ props.error }}</p>
   </div>
 </template>

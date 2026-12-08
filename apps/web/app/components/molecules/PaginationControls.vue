@@ -22,10 +22,10 @@ const to = computed(() =>
 
 <template>
   <div class="flex flex-wrap items-center justify-between gap-3">
-    <p class="text-xs text-muted-foreground">
+    <p class="text-sm text-muted-foreground">
       <template v-if="props.total !== undefined">
-        Menampilkan <span class="font-semibold text-foreground">{{ from }}–{{ to }}</span> dari
-        <span class="font-semibold text-foreground">{{ props.total }}</span> pengguna
+        Menampilkan <span class="font-medium text-foreground">{{ from }}-{{ to }}</span> dari
+        <span class="font-medium text-foreground">{{ props.total }}</span> pengguna
       </template>
       <template v-else>Halaman {{ props.page }} dari {{ props.totalPages }}</template>
     </p>
@@ -39,7 +39,7 @@ const to = computed(() =>
       >
         Sebelumnya
       </AppButton>
-      <span class="min-w-16 text-center text-xs font-semibold text-muted-foreground">
+      <span class="min-w-16 text-center text-sm font-medium text-muted-foreground">
         {{ props.page }} / {{ props.totalPages }}
       </span>
       <AppButton

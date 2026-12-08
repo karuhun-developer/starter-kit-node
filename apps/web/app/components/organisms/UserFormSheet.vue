@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { computed, reactive, watch } from "vue";
 import type { PublicUser, UserRole, UserStatus } from "@app/shared/browser";
+import { computed, reactive, watch } from "vue";
 import AppButton from "~/components/atoms/AppButton.vue";
+import AppInput from "~/components/atoms/AppInput.vue";
 import FlyoutSheet from "~/components/molecules/FlyoutSheet.vue";
 import FormField from "~/components/molecules/FormField.vue";
 import PasswordField from "~/components/molecules/PasswordField.vue";
@@ -114,7 +115,7 @@ function submit(): void {
   >
     <div
       v-if="props.serverError"
-      class="mb-4 rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+      class="mb-4 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
       role="alert"
     >
       {{ props.serverError }}
@@ -122,14 +123,13 @@ function submit(): void {
 
     <form id="user-form" class="space-y-4" novalidate @submit.prevent="submit">
       <FormField label="Nama lengkap" for="user-name" :error="errors.name" required>
-        <input
+        <AppInput
           id="user-name"
           v-model="form.name"
           type="text"
           autocomplete="name"
           placeholder="Contoh: Rani Puspita"
-          class="focus-ring h-11 w-full rounded-lg border bg-shell px-3 text-sm text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] placeholder:text-muted-foreground/80"
-          :class="errors.name ? 'border-destructive' : 'border-input'"
+          :invalid="Boolean(errors.name)"
         />
       </FormField>
 
@@ -140,14 +140,13 @@ function submit(): void {
         required
         hint="Email dipakai untuk login dan notifikasi."
       >
-        <input
+        <AppInput
           id="user-email"
           v-model="form.email"
           type="email"
           autocomplete="email"
           placeholder="nama@perusahaan.com"
-          class="focus-ring h-11 w-full rounded-lg border bg-shell px-3 text-sm text-foreground shadow-[inset_0_1px_0_rgb(255_255_255/0.03)] placeholder:text-muted-foreground/80"
-          :class="errors.email ? 'border-destructive' : 'border-input'"
+          :invalid="Boolean(errors.email)"
         />
       </FormField>
 

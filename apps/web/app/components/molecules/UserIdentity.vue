@@ -16,8 +16,8 @@ const props = withDefaults(
   <div class="flex min-w-0 items-center gap-3">
     <AppAvatar :name="props.name" :color="props.color" :size="props.size" />
     <div class="min-w-0">
-      <p class="truncate text-sm font-semibold text-foreground">{{ props.name }}</p>
-      <p v-if="props.email" class="truncate text-xs text-muted-foreground">{{ props.email }}</p>
+      <p class="truncate text-sm font-medium">{{ props.name }}</p>
+      <p v-if="props.email" class="truncate text-sm text-muted-foreground">{{ props.email }}</p>
     </div>
   </div>
 </template>

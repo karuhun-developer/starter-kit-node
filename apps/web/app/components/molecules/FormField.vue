@@ -14,7 +14,7 @@ const props = withDefaults(
 </script>
 
 <template>
-  <div class="space-y-1.5">
+  <div class="space-y-2">
     <AppLabel v-if="props.label" :for="props.for" :required="props.required">
       {{ props.label }}
     </AppLabel>
